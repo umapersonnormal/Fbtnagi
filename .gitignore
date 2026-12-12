@@ -11,3 +11,4 @@ captures/
 *.jks
 release.keystore
 keystore.properties
+entregas/
