@@ -65,8 +65,30 @@ sys.exit(0 if any(re.search(pat, t, re.I) for t in texts) else 1)
 PY
 }
 
+# Rola a barra de abas (as abas da ponta ficam fora da tela). $1 = left ou right.
+scroll_tabs() {
+  dump_ui
+  local y
+  y=$(python3 - "$OUT/ui.xml" <<'PY'
+import re, sys
+import xml.etree.ElementTree as ET
+tabs = {"Home", "Calibration", "Trackers", "Smoothing", "Advanced", "Diagnostics"}
+for n in ET.parse(sys.argv[1]).iter("node"):
+    if (n.get("text") or "") in tabs:
+        x1, y1, x2, y2 = map(int, re.findall(r"\d+", n.get("bounds")))
+        if y2 > y1:
+            print((y1 + y2) // 2)
+            break
+PY
+)
+  [ -z "$y" ] && return 1
+  if [ "$1" = "left" ]; then adb shell input swipe 1000 "$y" 80 "$y" 300; else adb shell input swipe 80 "$y" 1000 "$y" 300; fi
+  sleep 1
+}
+
 alive() { [ -n "$(adb shell pidof "$PKG" 2>/dev/null | tr -d '\r')" ]; }
-applog() { adb logcat -d -s CamFBT:I CamFBT:W CamFBT:E > "$OUT/logcat-camfbt.txt"; }
+# Só a etiqueta CamFBT, nível info para cima (I inclui avisos e erros).
+applog() { adb logcat -d -s CamFBT:I > "$OUT/logcat-camfbt.txt"; }
 shot() { adb exec-out screencap -p > "$OUT/$1.png"; }
 
 say "== Teste no emulador ($APK): Android $(adb shell getprop ro.build.version.release | tr -d '\r') (API $(adb shell getprop ro.build.version.sdk | tr -d '\r')) =="
@@ -105,7 +127,16 @@ if tap_text "Connect"; then
   for a in 3/position 4/position 1/rotation head/position; do
     if grep -q "/tracking/trackers/$a" "$OUT/logcat-camfbt.txt"; then ok "endereço /tracking/trackers/$a recebido"; else bad "endereço /tracking/trackers/$a não recebido"; fi
   done
-  if tap_text "Diagnostics"; then sleep 2; shot 04-diagnostico; tap_text "Home" || true; fi
+  # Volta ao topo da tela e rola as abas para achar "Diagnostics".
+  for _ in 1 2 3; do adb shell input swipe 540 700 540 1800 200; done
+  scroll_tabs left; scroll_tabs left
+  if tap_text "Diagnostics"; then
+    sleep 2; shot 04-diagnostico; ok "aba Diagnostics abriu"
+    scroll_tabs right; scroll_tabs right
+    tap_text "Home" || bad "aba Home não encontrada"
+  else
+    bad "aba Diagnostics não encontrada"
+  fi
   tap_text "Disconnect" || bad "botão Disconnect não encontrado"
   sleep 2
 else
@@ -170,6 +201,9 @@ if grep -A3 "FATAL EXCEPTION" "$OUT/logcat-completo.txt" | grep -q "$PKG"; then
 else
   ok "nenhum travamento no log"
 fi
+
+say "--- Últimas linhas do log do app (CamFBT):"
+tail -n 45 "$OUT/logcat-camfbt.txt" | sed 's/^/  /' | tee -a "$REPORT" >/dev/null
 
 say "== Fim ($APK): $([ $FAIL -eq 0 ] && echo 'TUDO PASSOU' || echo 'HOUVE FALHAS') =="
 exit $FAIL
