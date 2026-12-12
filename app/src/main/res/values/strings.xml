@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Textos em inglês (padrão quando o celular não está em português). -->
+<resources>
+    <string name="app_name" translatable="false">CamFBT</string>
+    <string name="phase_label">Phase 1 – OSC test</string>
+    <string name="version_label">version %1$s (%2$d)</string>
+
+    <string name="loopback_title">Local test (loopback)</string>
+    <string name="loopback_desc">The app opens an internal receiver at 127.0.0.1 (the phone talking to itself) and sends OSC packets to it. If they appear below with the right address, types and values, the OSC packets are well formed. No VRChat or other device needed.</string>
+    <string name="loopback_receiver_port">Internal receiver: 127.0.0.1:%1$d</string>
+    <string name="loopback_receiver_off">Internal receiver: off (opens on the first send)</string>
+    <string name="btn_send_one">Send 1 test packet</string>
+    <string name="btn_continuous_start">Continuous send (30 Hz)</string>
+    <string name="btn_continuous_stop">Stop continuous send</string>
+    <string name="btn_clear">Clear</string>
+    <string name="loopback_totals">Sent: %1$d · Received: %2$d</string>
+    <string name="loopback_stats_title">Per address (frequency)</string>
+    <string name="loopback_recent_title">Last packets received</string>
+    <string name="loopback_empty">No packets received yet. Tap \"Send 1 test packet\".</string>
+    <string name="stat_line">%1$s\n   %2$.1f Hz · total: %3$d</string>
+    <string name="packet_line">%1$s %2$s [%3$s] %4$d B</string>
+
+    <string name="vrchat_title">VRChat (Quest / PC)</string>
+    <string name="vrchat_desc">Type the IP of the device running VRChat and the port (default 9000). The test sends tracker 1 standing still, 1 m above the floor, for 10 seconds (30 times per second).</string>
+    <string name="label_ip">VRChat device IP</string>
+    <string name="label_port">Port</string>
+    <string name="ip_error_invalid">Invalid IP. Example: 192.168.0.15</string>
+    <string name="port_error_invalid">The port must be between 1 and 65535</string>
+    <string name="ip_hint_loopback">127.x.x.x is this phone itself, not the Quest.</string>
+    <string name="ip_hint_unspecified">0.0.0.0 is not a valid destination.</string>
+    <string name="ip_hint_broadcast">This is a broadcast address. Use the Quest\'s IP.</string>
+    <string name="ip_hint_multicast">This is a multicast address. Use the Quest\'s IP.</string>
+    <string name="ip_hint_public">This looks like an internet IP. Home Wi-Fi IPs usually start with 192.168., 10. or 172.</string>
+    <string name="btn_send_vrchat">Send test tracker (10 s)</string>
+    <string name="btn_stop">Stop</string>
+    <string name="status_stopped">Status: stopped</string>
+    <string name="status_sending">Status: sending… %1$d s left (packets: %2$d)</string>
+    <string name="status_done">Status: finished (packets sent: %1$d)</string>
+    <string name="status_error">Status: error – %1$s</string>
+    <string name="vrchat_what_to_see">In VRChat: enable OSC (Action Menu > OSC > Enabled) and set the tracker model to \"Tracker: System\" (Quick Menu > Settings > Tracking &amp; IK). During the test a tracker model should appear around the center of your play area. Note: \"sent\" does not mean VRChat received it; UDP does not confirm delivery.</string>
+
+    <string name="logs_title">Logs</string>
+    <string name="btn_copy_logs">Copy logs</string>
+    <string name="logs_copied">Logs copied. Paste them in the chat.</string>
+    <string name="logs_empty">No logs yet.</string>
+</resources>

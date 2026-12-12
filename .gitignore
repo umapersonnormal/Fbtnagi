@@ -1,0 +1,13 @@
+.gradle/
+build/
+/app/build/
+local.properties
+.idea/
+*.iml
+.DS_Store
+captures/
+.kotlin/
+# Chaves de release NUNCA vão para o repositório:
+*.jks
+release.keystore
+keystore.properties
