@@ -65,6 +65,8 @@ class TrackingService : LifecycleService() {
         }
         acquireLocks()
         TrackingEngine.start(this)
+        // Se a sessão nem conseguiu começar (ex.: IP inválido), não deixa a notificação presa.
+        if (TrackingEngine.session.value.status == SessionStatus.ERROR) stopSelf()
         return START_NOT_STICKY
     }
 
