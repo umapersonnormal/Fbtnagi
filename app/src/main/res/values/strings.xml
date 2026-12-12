@@ -2,45 +2,242 @@
 <!-- Textos em inglês (padrão quando o celular não está em português). -->
 <resources>
     <string name="app_name" translatable="false">CamFBT</string>
-    <string name="phase_label">Phase 1 – OSC test</string>
-    <string name="version_label">version %1$s (%2$d)</string>
+    <string name="version_label">Version %1$s (%2$d)</string>
+    <string name="yes">yes</string>
+    <string name="no">no</string>
 
-    <string name="loopback_title">Local test (loopback)</string>
-    <string name="loopback_desc">The app opens an internal receiver at 127.0.0.1 (the phone talking to itself) and sends OSC packets to it. If they appear below with the right address, types and values, the OSC packets are well formed. No VRChat or other device needed.</string>
-    <string name="loopback_receiver_port">Internal receiver: 127.0.0.1:%1$d</string>
-    <string name="loopback_receiver_off">Internal receiver: off (opens on the first send)</string>
-    <string name="btn_send_one">Send 1 test packet</string>
-    <string name="btn_continuous_start">Continuous send (30 Hz)</string>
-    <string name="btn_continuous_stop">Stop continuous send</string>
-    <string name="btn_clear">Clear</string>
-    <string name="loopback_totals">Sent: %1$d · Received: %2$d</string>
-    <string name="loopback_stats_title">Per address (frequency)</string>
-    <string name="loopback_recent_title">Last packets received</string>
-    <string name="loopback_empty">No packets received yet. Tap \"Send 1 test packet\".</string>
-    <string name="stat_line">%1$s\n   %2$.1f Hz · total: %3$d</string>
-    <string name="packet_line">%1$s %2$s [%3$s] %4$d B</string>
+    <!-- Abas -->
+    <string name="tab_home">Home</string>
+    <string name="tab_calibration">Calibration</string>
+    <string name="tab_trackers">Trackers</string>
+    <string name="tab_smoothing">Smoothing</string>
+    <string name="tab_advanced">Advanced</string>
+    <string name="tab_diagnostics">Diagnostics</string>
 
-    <string name="vrchat_title">VRChat (Quest / PC)</string>
-    <string name="vrchat_desc">Type the IP of the device running VRChat and the port (default 9000). The test sends tracker 1 standing still, 1 m above the floor, for 10 seconds (30 times per second).</string>
-    <string name="label_ip">VRChat device IP</string>
+    <!-- Início -->
+    <string name="preview_placeholder">Camera off. Tap \"Connect\" to start.\n\nStand 2–3 m away with your whole body in view.</string>
+    <string name="m_camera_fps">camera fps</string>
+    <string name="m_pose_fps">pose fps</string>
+    <string name="m_latency">latency</string>
+    <string name="m_osc">OSC</string>
+    <string name="m_temp">temp.</string>
+    <string name="m_battery">battery</string>
+    <string name="warn_hot">The phone is hot. Turn on Economy mode (Advanced tab), lower the camera FPS or use a fan. When hot, Android slows the phone down and tracking gets worse.</string>
+    <string name="camera_denied">Camera permission denied. The app keeps working in Simulation mode. To use the camera, allow it in the app settings.</string>
+    <string name="btn_open_settings">Open app settings</string>
+    <string name="connection_title">Connection</string>
+    <string name="label_source">Movement source</string>
+    <string name="source_camera">Camera</string>
+    <string name="source_sim">Simulation</string>
+    <string name="label_destination">Send to</string>
+    <string name="dest_vrchat">VRChat (IP)</string>
+    <string name="dest_loopback">Local test</string>
+    <string name="loopback_explain">Local test (loopback): packets go to a receiver inside this phone (127.0.0.1). Open the Diagnostics tab to see each packet. VRChat receives nothing.</string>
+    <string name="label_ip">Quest/PC IP</string>
     <string name="label_port">Port</string>
     <string name="ip_error_invalid">Invalid IP. Example: 192.168.0.15</string>
-    <string name="port_error_invalid">The port must be between 1 and 65535</string>
     <string name="ip_hint_loopback">127.x.x.x is this phone itself, not the Quest.</string>
     <string name="ip_hint_unspecified">0.0.0.0 is not a valid destination.</string>
     <string name="ip_hint_broadcast">This is a broadcast address. Use the Quest\'s IP.</string>
     <string name="ip_hint_multicast">This is a multicast address. Use the Quest\'s IP.</string>
     <string name="ip_hint_public">This looks like an internet IP. Home Wi-Fi IPs usually start with 192.168., 10. or 172.</string>
-    <string name="btn_send_vrchat">Send test tracker (10 s)</string>
-    <string name="btn_stop">Stop</string>
-    <string name="status_stopped">Status: stopped</string>
-    <string name="status_sending">Status: sending… %1$d s left (packets: %2$d)</string>
-    <string name="status_done">Status: finished (packets sent: %1$d)</string>
-    <string name="status_error">Status: error – %1$s</string>
-    <string name="vrchat_what_to_see">In VRChat: enable OSC (Action Menu > OSC > Enabled) and set the tracker model to \"Tracker: System\" (Quick Menu > Settings > Tracking &amp; IK). During the test a tracker model should appear around the center of your play area. Note: \"sent\" does not mean VRChat received it; UDP does not confirm delivery.</string>
+    <string name="btn_connect">Connect</string>
+    <string name="btn_disconnect">Disconnect</string>
+    <string name="btn_calibrate_in">CALIBRATE (in %1$d s)</string>
+    <string name="status_stopped">Stopped</string>
+    <string name="status_starting">Starting…</string>
+    <string name="status_sending">Sending to %1$s</string>
+    <string name="status_no_body">Connected, but no body detected. Step back so your whole body is visible.</string>
+    <string name="status_osc_error">Network error: %1$s. Check the Wi-Fi.</string>
+    <string name="status_error">Error: %1$s</string>
+    <string name="ai_on_gpu">AI running on the GPU</string>
+    <string name="ai_on_cpu">AI running on the CPU (slower)</string>
+    <string name="tips_title">Positioning tips</string>
+    <string name="tips_body">• Whole body visible, head to feet (with a gap above the head and below the feet).\n• Phone standing, at waist height, 2 to 3 m away.\n• Good lighting from the front; avoid a window behind you.\n• Clothes that contrast with the background; avoid baggy clothes.\n• Face the camera most of the time: one camera does not see well from the side or from behind.</string>
+    <string name="tips_front">Front camera: the image appears mirrored (like a mirror). This does not change what is sent to VRChat.</string>
 
+    <!-- Calibração -->
+    <string name="cal_how_title">How to calibrate</string>
+    <string name="cal_how_body">1. On Home, tap Connect and check that the skeleton appears.\n2. Tap CALIBRATE and walk to your spot.\n3. During the countdown (voice/beeps/vibration) stand still, facing the camera, in a T-pose or A-pose, feet together.\n4. Hold still for 1 more second after the end of the count.\n5. Then calibrate in VRChat (steps below).</string>
+    <string name="cal_body_title">Your body</string>
+    <string name="cal_height">Your height</string>
+    <string name="cal_height_desc">Used to put the body at the right scale. Use your real height without shoes.</string>
+    <string name="cal_delay">Countdown</string>
+    <string name="cal_voice">Voice countdown</string>
+    <string name="cal_voice_desc">Uses the phone\'s speech engine. If there is no voice, there will be beeps.</string>
+    <string name="cal_vibrate">Vibrate on countdown</string>
+    <string name="cal_head_align">Align \"forward\" with VRChat</string>
+    <string name="cal_head_align_desc">When calibrating, sends ONE head rotation message (0, 0, 0). According to the VRChat documentation, a single message aligns the direction instantly. Look straight ahead when calibrating.</string>
+    <string name="cal_need_session">Connect first (Home tab) so the app can see your body.</string>
+    <string name="cal_countdown">Calibrating in %1$d…</string>
+    <string name="cal_capturing">Hold still…</string>
+    <string name="cal_success">Calibrated! Now calibrate in VRChat.</string>
+    <string name="cal_failed">Calibration failed: %1$s</string>
+    <string name="cal_err_no_body">no body was seen. Stand where the camera can see you.</string>
+    <string name="cal_err_visibility">I cannot see your whole body (head to feet). Step back or improve the light.</string>
+    <string name="cal_err_upright">stand up straight, and check that the phone is not lying down or very tilted.</string>
+    <string name="cal_err_facing">you seem to be facing away or sideways. Face the camera. If you were facing it, turn on \"Swap left/right\" (Advanced).</string>
+    <string name="cal_err_height">the measured height does not make sense. Check your whole body is visible.</string>
+    <string name="cal_voice_hold">Hold still</string>
+    <string name="cal_voice_done">Calibrated</string>
+    <string name="cal_current_title">Current calibration</string>
+    <string name="cal_current_body">Calibrated on %1$s. Height measured by the camera (before scaling): %2$.2f m. Scale: %3$.3f.</string>
+    <string name="cal_none">Not calibrated yet (using defaults: camera upright, you facing it).</string>
+    <string name="btn_reset_cal">Delete calibration</string>
+    <string name="cal_vrchat_title">Then, in VRChat (Quest)</string>
+    <string name="cal_vrchat_body">1. Radial menu &gt; Options &gt; OSC &gt; Enabled (only once).\n2. Quick Menu &gt; Settings &gt; Tracking &amp; IK: you can set the tracker model to \"System\" to see them.\n3. Stand in a T-pose, the same way as in the app, and use \"Calibrate FBT\" in VRChat (in VR, it usually appears when trackers are detected; confirm by pulling both triggers).\n4. If the avatar faces the wrong way, recalibrate in the app (it aligns \"forward\") and then in VRChat.\nHonestly: the exact VRChat menu names may change between versions.</string>
+
+    <!-- Trackers -->
+    <string name="trackers_title">Trackers sent</string>
+    <string name="trackers_desc">%1$d of 8 enabled (VRChat accepts up to 8). The VRChat documentation says sending fewer (e.g. hip + feet) often works better: its IK fills in the rest.</string>
+    <string name="tr_hip">Hip</string>
+    <string name="tr_chest">Chest</string>
+    <string name="tr_left_foot">Left foot</string>
+    <string name="tr_right_foot">Right foot</string>
+    <string name="tr_left_knee">Left knee</string>
+    <string name="tr_right_knee">Right knee</string>
+    <string name="tr_left_elbow">Left elbow</string>
+    <string name="tr_right_elbow">Right elbow</string>
+    <string name="trackers_default">Back to hip + feet</string>
+    <string name="alignment_title">Alignment and floor</string>
+    <string name="head_pos">Send head position</string>
+    <string name="head_pos_desc">VRChat moves the trackers so the camera head lines up with your headset head. Recommended: one camera does not know where the room center is.</string>
+    <string name="ground_lock">Lock feet on the floor (anti-sinking)</string>
+    <string name="ground_lock_desc">The lowest foot always touches the floor and a still foot does not slide. When squatting, the hip goes down instead of the feet going up.</string>
+    <string name="root_motion">Track walking around the room</string>
+    <string name="root_motion_desc">Estimates your position in the room from the image size (imprecise forward/back). Usually unnecessary with the head position on.</string>
+    <string name="send_rate_title">Send rate</string>
+    <string name="send_rate_desc">How many times per second the trackers are sent. 45 Hz is a good balance. More is smoother between camera frames, but uses a bit more Wi-Fi.</string>
+    <string name="send_rate_economy">Economy mode is on: sending at 30 Hz.</string>
+    <string name="test_tracker_title">Test tracker</string>
+    <string name="test_tracker_desc">Sends ONLY tracker 1, standing still 1 m above the floor, for 10 s, to the IP above (or to the local test). Use it to see whether VRChat receives anything. In VRChat, set the tracker model to \"System\". Disconnect first.</string>
+    <string name="btn_test_tracker">Send test tracker (10 s)</string>
+    <string name="btn_stop_test">Stop (%1$d s left)</string>
+    <string name="test_running">Sending… %1$d s left (packets: %2$d)</string>
+    <string name="test_done">Done (packets sent: %1$d). Note: UDP does not confirm delivery; check in VRChat.</string>
+    <string name="test_stop_first">Disconnect first: tracker 1 is in use.</string>
+
+    <!-- Suavização -->
+    <string name="smooth_presets">Presets</string>
+    <string name="smooth_presets_desc">Smooth = less shaking, more delay. Fast = less delay, more shaking.</string>
+    <string name="preset_smooth">Smooth</string>
+    <string name="preset_balanced">Balanced</string>
+    <string name="preset_fast">Fast</string>
+    <string name="smooth_position">Position (One Euro filter)</string>
+    <string name="smooth_rotation">Rotation (One Euro filter)</string>
+    <string name="min_cutoff">min_cutoff</string>
+    <string name="min_cutoff_desc">Smoothing when standing still. LOWER = steadier, but slower to react.</string>
+    <string name="beta">beta</string>
+    <string name="beta_desc">How much speed \"releases\" the smoothing. HIGHER = follows fast moves with less delay, but shakes more.</string>
+    <string name="smooth_stability">Stability</string>
+    <string name="deadzone_mm">Dead zone (position)</string>
+    <string name="deadzone_deg">Dead zone (rotation)</string>
+    <string name="deadzone_desc">Changes smaller than this are softened. Stops tiny tremors when you are still.</string>
+    <string name="prediction">Prediction</string>
+    <string name="prediction_desc">Pushes the tracker slightly ahead in the direction of movement to hide some of the delay. Too much causes overshoot.</string>
+    <string name="max_speed">Maximum speed</string>
+    <string name="max_speed_desc">Jumps faster than this between frames are ignored (they are AI mistakes, not real movement).</string>
+    <string name="vis_threshold">Visibility threshold</string>
+    <string name="vis_threshold_desc">Below this \"certainty\", the point is considered hidden: the app holds its last good position.</string>
+
+    <!-- Avançado -->
+    <string name="adv_camera">Camera</string>
+    <string name="adv_facing">Which camera</string>
+    <string name="facing_front">Front</string>
+    <string name="facing_back">Back</string>
+    <string name="adv_resolution">Resolution</string>
+    <string name="adv_fps">Camera FPS</string>
+    <string name="adv_fps_desc">The phone picks the closest it supports. 30 is the target. 60 only helps if the AI keeps up.</string>
+    <string name="adv_mirror">Mirror the image</string>
+    <string name="adv_mirror_desc">Only changes the preview drawing, like a mirror.</string>
+    <string name="adv_swap">Swap left/right</string>
+    <string name="adv_swap_desc">Use if the Diagnostics shows the right leg rising when you lift the left one.</string>
+    <string name="adv_ai">Artificial intelligence (MediaPipe)</string>
+    <string name="model_lite">Lite</string>
+    <string name="model_full">Full</string>
+    <string name="model_heavy">Heavy</string>
+    <string name="adv_model_desc">Lite: fastest, less precise. Full: balanced (recommended). Heavy: most precise, but slow and hot.</string>
+    <string name="adv_gpu">Use the GPU</string>
+    <string name="adv_gpu_desc">Faster on most phones. If it fails, the app switches to the CPU on its own.</string>
+    <string name="adv_economy">Economy mode</string>
+    <string name="adv_economy_desc">Lite model, low resolution, up to 20 FPS and 30 Hz sending. Heats less and saves battery, but tracks worse.</string>
+    <string name="adv_sim">Simulation mode</string>
+    <string name="sim_stand">Stand</string>
+    <string name="sim_squat">Squat</string>
+    <string name="sim_march">March</string>
+    <string name="sim_mixed">Mixed</string>
+    <string name="adv_sim_desc">Fake movement without the camera, to test OSC and VRChat without moving. Choose \"Simulation\" on Home.</string>
+    <string name="adv_screen">Screen and language</string>
+    <string name="adv_keep_on">Keep screen on while tracking</string>
+    <string name="adv_keep_on_desc">Recommended. Some phones pause the camera with the screen off even with the notification. Lower the brightness to save battery.</string>
+    <string name="adv_language">Language</string>
+    <string name="lang_system">System</string>
+    <string name="lang_pt">Português</string>
+    <string name="lang_en">English</string>
+    <string name="btn_wizard_again">Show the first-run wizard again</string>
+    <string name="btn_reset_settings">Restore default settings</string>
+    <string name="adv_privacy">Privacy</string>
+    <string name="privacy_body">Everything is processed on this phone. No image or video leaves it. The only data sent is the OSC packets, to the IP you typed. No ads, no telemetry.</string>
+    <string name="privacy_telemetry">MediaPipe usage statistics blocked (discarded, never sent): %1$d</string>
+
+    <!-- Diagnóstico -->
+    <string name="diag_3d">3D skeleton and tracker axes</string>
+    <string name="view_mirror">Mirror</string>
+    <string name="view_side">Side</string>
+    <string name="view_top">Top</string>
+    <string name="diag_3d_desc">\"Mirror\" view: your RIGHT appears on the RIGHT of the screen. Lift your right leg: the ORANGE leg must go up. Axes: red = X (right), green = Y (up), blue = Z (forward). Yellow arrow on the floor = forward. Drag to rotate.</string>
+    <string name="legend_left">■ left (blue)</string>
+    <string name="legend_right">■ right (orange)</string>
+    <string name="diag_contacts">Left foot on floor: %1$s · right foot on floor: %2$s · calibrated: %3$s</string>
+    <string name="diag_values">Live values</string>
+    <string name="diag_no_data">No data. Connect (camera or simulation).</string>
+    <string name="diag_values_header">#  pos x   y      z    |  rot x   y     z  | conf</string>
+    <string name="diag_values_desc">● = sent. Position in meters (Y = height above the floor). Rotation in degrees, VRChat order (Z, X, Y).</string>
+    <string name="diag_perf">Performance (last 2 minutes)</string>
+    <string name="legend_camera">— camera fps</string>
+    <string name="legend_pose">— pose fps</string>
+    <string name="legend_latency">— latency (0–200 ms)</string>
+    <string name="diag_numbers">Camera %1$.1f fps · pose %2$.1f fps · AI %3$.0f ms/frame · latency %4$.0f ms · OSC %5$.0f packets/s · total %6$d · jumps rejected %7$d · average visibility %8$.0f%%</string>
+    <string name="loopback_title">Local test (loopback)</string>
+    <string name="loopback_desc">An internal receiver at 127.0.0.1 (the phone talking to itself). If packets show up with the right address, types and values, the OSC is well formed. To watch the trackers here, choose \"Local test\" on Home and connect.</string>
+    <string name="loopback_receiver_port">Internal receiver: 127.0.0.1:%1$d</string>
+    <string name="loopback_receiver_off">Internal receiver: off (opens on the first send)</string>
+    <string name="btn_send_one">Send 1 test packet</string>
+    <string name="btn_clear">Clear</string>
+    <string name="loopback_received">Packets received: %1$d</string>
+    <string name="loopback_stats_title">Per address (frequency)</string>
+    <string name="loopback_recent_title">Last packets received</string>
+    <string name="stat_line">%1$s\n   %2$.1f Hz · total: %3$d</string>
+    <string name="packet_line">%1$s %2$s [%3$s] %4$d B</string>
     <string name="logs_title">Logs</string>
     <string name="btn_copy_logs">Copy logs</string>
     <string name="logs_copied">Logs copied. Paste them in the chat.</string>
     <string name="logs_empty">No logs yet.</string>
+
+    <!-- Assistente -->
+    <string name="wiz_step">Step %1$d of %2$d</string>
+    <string name="wiz_skip">Skip</string>
+    <string name="wiz_back">Back</string>
+    <string name="wiz_next">Next</string>
+    <string name="wiz_finish">Finish</string>
+    <string name="wiz1_title">Welcome to CamFBT</string>
+    <string name="wiz1_body">CamFBT uses this phone\'s camera to estimate your body pose and sends trackers (hip, feet, knees…) to VRChat over Wi-Fi, using OSC.\n\nBe aware: one camera is not as precise as physical trackers. Depth (forward/back) is estimated, hidden feet are guessed and there is some shaking and delay. The app reduces this with filters, floor locking and calibration.\n\nEverything runs on the phone. No video leaves it.</string>
+    <string name="wiz2_title">Turn on OSC in VRChat</string>
+    <string name="wiz2_body">On the Quest, inside VRChat:\n1. Open the Radial menu (Action Menu).\n2. Go to Options &gt; OSC.\n3. Choose Enabled.\n\nYou only need to do this once (VRChat remembers). If something seems stuck, the same menu has a \"Reset Config\" option.</string>
+    <string name="wiz3_title">Find the Quest\'s IP</string>
+    <string name="wiz3_body">The IP is the device\'s \"address\" on your Wi-Fi.\n\nOn the Quest: Settings &gt; Wi-Fi &gt; tap the connected network &gt; look for \"IP address\" (e.g. 192.168.0.23).\nOn a PC (VRChat on PC): Windows Settings &gt; Network &amp; internet &gt; Wi-Fi &gt; your network &gt; \"IPv4 address\".\n\nThe phone and the Quest/PC must be on the SAME Wi-Fi network (a 5 GHz network is best). Type the IP here; the port is normally 9000.</string>
+    <string name="wiz3_note">Tip: the IP may change after restarting the router or the Quest. If it stops working, check it again.</string>
+    <string name="wiz4_title">Place the phone</string>
+    <string name="wiz4_body">• Phone standing (use a stand or lean it), at waist height.\n• 2 to 3 m away, with your WHOLE body visible (head to feet).\n• Good light from the front, no window behind you.\n• Clothes that contrast with the background.\n\nThen allow the camera. If you deny it, the app does not close: the Simulation mode still works.</string>
+    <string name="btn_allow_camera">Allow camera</string>
+
+    <!-- Erros e notificação -->
+    <string name="err_invalid_ip">Invalid or empty IP. Type the Quest/PC IP.</string>
+    <string name="err_model">Could not load the AI model. Try the Lite model or turn off the GPU (Advanced).</string>
+    <string name="err_no_camera_permission">No camera permission. Allow it or use Simulation mode.</string>
+    <string name="err_service">Could not start tracking: %1$s</string>
+    <string name="notif_channel">Tracking</string>
+    <string name="notif_title">CamFBT is tracking</string>
+    <string name="notif_text">Sending to %1$s</string>
+    <string name="notif_stop">Stop</string>
 </resources>

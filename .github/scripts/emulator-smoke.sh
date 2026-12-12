@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# Teste automático no emulador (roda no GitHub Actions):
-# instala o APK, abre o app, toca em "Send 1 test packet", confere no log que o pacote
-# voltou pelo loopback, liga o envio contínuo de 30 Hz, mede a frequência na tela,
-# gira a tela e confere que o app não fechou. Salva prints e um relatório.
+# Teste automático no emulador (roda no GitHub Actions, emulador em inglês).
+# 1) instala e abre; 2) pula o assistente; 3) Simulação + Teste local: confere pacotes OSC e a frequência;
+# 4) Câmera (virtual do emulador): confere câmera e MediaPipe; 5) gira a tela e vai para segundo plano;
+# 6) nega a permissão da câmera e confere que o app NÃO fecha. Salva prints, logs e um relatório.
 set -uo pipefail
 
 APK="$1"
@@ -17,104 +17,159 @@ say() { echo "$*" | tee -a "$REPORT"; }
 ok() { say "PASSOU: $*"; }
 bad() { say "FALHOU: $*"; FAIL=1; }
 
-# Toca no centro do elemento da tela cujo texto é exatamente $1.
-tap_text() {
+dump_ui() {
   adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1
   adb pull /sdcard/ui.xml "$OUT/ui.xml" >/dev/null 2>&1
-  local xy
-  xy=$(python3 - "$1" "$OUT/ui.xml" <<'PY'
-import re, sys
-import xml.etree.ElementTree as ET
-text, path = sys.argv[1], sys.argv[2]
-for n in ET.parse(path).iter("node"):
-    if n.get("text") == text:
-        x1, y1, x2, y2 = map(int, re.findall(r"\d+", n.get("bounds")))
-        print((x1 + x2) // 2, (y1 + y2) // 2)
-        break
-PY
-)
-  if [ -z "$xy" ]; then return 1; fi
-  adb shell input tap $xy
 }
 
-# Todo o texto visível na tela, um por linha.
-screen_text() {
-  adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1
-  adb pull /sdcard/ui.xml "$OUT/ui.xml" >/dev/null 2>&1
-  python3 - "$OUT/ui.xml" <<'PY'
-import sys
+# Toca no elemento cujo texto casa com a expressão regular $1 (texto inteiro).
+# Se não achar, rola a tela para baixo e depois para cima procurando.
+tap_text() {
+  local xy=""
+  for attempt in 1 2 3 4 5 6 7 8 9 10; do
+    if [ "$attempt" -ge 2 ] && [ "$attempt" -le 5 ]; then adb shell input swipe 540 1500 540 700 300; sleep 1; fi
+    if [ "$attempt" -ge 6 ]; then adb shell input swipe 540 700 540 1500 300; sleep 1; fi
+    dump_ui
+    xy=$(python3 - "$1" "$OUT/ui.xml" <<'PY'
+import re, sys
 import xml.etree.ElementTree as ET
-for n in ET.parse(sys.argv[1]).iter("node"):
-    t = n.get("text")
-    if t:
-        print(t)
+pat, path = sys.argv[1], sys.argv[2]
+try:
+    root = ET.parse(path)
+except Exception:
+    sys.exit(0)
+for n in root.iter("node"):
+    t = n.get("text") or ""
+    if re.fullmatch(pat, t, re.I):
+        x1, y1, x2, y2 = map(int, re.findall(r"\d+", n.get("bounds")))
+        if x2 > x1 and y2 > y1:
+            print((x1 + x2) // 2, (y1 + y2) // 2)
+            break
+PY
+)
+    [ -n "$xy" ] && break
+  done
+  if [ -z "$xy" ]; then say "  (não achei na tela: '$1')"; return 1; fi
+  adb shell input tap $xy
+  sleep 1
+}
+
+screen_has() {
+  dump_ui
+  python3 - "$1" "$OUT/ui.xml" <<'PY'
+import re, sys
+import xml.etree.ElementTree as ET
+pat, path = sys.argv[1], sys.argv[2]
+texts = [n.get("text") or "" for n in ET.parse(path).iter("node")]
+sys.exit(0 if any(re.search(pat, t, re.I) for t in texts) else 1)
 PY
 }
 
 alive() { [ -n "$(adb shell pidof "$PKG" 2>/dev/null | tr -d '\r')" ]; }
+applog() { adb logcat -d -s CamFBT:I CamFBT:W CamFBT:E > "$OUT/logcat-camfbt.txt"; }
+shot() { adb exec-out screencap -p > "$OUT/$1.png"; }
 
-say "== Teste no emulador: $(adb shell getprop ro.build.version.release | tr -d '\r') (API $(adb shell getprop ro.build.version.sdk | tr -d '\r')) =="
+say "== Teste no emulador ($APK): Android $(adb shell getprop ro.build.version.release | tr -d '\r') (API $(adb shell getprop ro.build.version.sdk | tr -d '\r')) =="
 
-if adb install -r "$APK" >"$OUT/install.txt" 2>&1; then ok "adb install -r"; else bad "adb install: $(cat "$OUT/install.txt")"; exit 1; fi
-
-adb logcat -c
+adb uninstall "$PKG" >/dev/null 2>&1 || true
+if adb install "$APK" > "$OUT/install.txt" 2>&1; then ok "instalação (adb install)"; else bad "instalação: $(cat "$OUT/install.txt")"; exit 1; fi
+adb shell pm grant "$PKG" android.permission.CAMERA
+adb shell pm grant "$PKG" android.permission.POST_NOTIFICATIONS || true
 adb shell settings put system accelerometer_rotation 0
 adb shell settings put system user_rotation 0
-adb shell am start -W -n "$PKG/.MainActivity" >"$OUT/start.txt" 2>&1
-sleep 8
-if alive; then ok "app abriu e continua rodando"; else bad "app não está rodando depois de abrir"; fi
-adb exec-out screencap -p >"$OUT/01-aberto.png"
+adb logcat -c
 
-# 1 pacote pelo loopback
-if tap_text "Send 1 test packet"; then
-  sleep 3
-  adb logcat -d -s CamFBT:I >"$OUT/logcat-camfbt.txt"
-  if grep -q "Loopback: recebido /tracking/trackers/1/position ,fff \[0.100, 1.000, -0.250\] (52 bytes)" "$OUT/logcat-camfbt.txt"; then
-    ok "loopback recebeu /tracking/trackers/1/position ,fff [0.100, 1.000, -0.250] (52 bytes)"
+adb shell am start -W -n "$PKG/.MainActivity" > "$OUT/start.txt" 2>&1
+sleep 6
+if alive; then ok "app abriu sem travar"; else bad "app não está rodando depois de abrir"; fi
+shot 01-assistente
+if tap_text "Skip"; then ok "assistente de primeira execução apareceu e foi pulado"; else bad "assistente não apareceu"; fi
+shot 02-inicio
+
+# ---------- Simulação + Teste local (loopback) ----------
+tap_text "Simulation" || bad "opção Simulation não encontrada"
+tap_text "Local test" || bad "opção Local test não encontrada"
+if tap_text "Connect"; then
+  sleep 12
+  shot 03-simulacao
+  applog
+  if grep -qE "Loopback: recebido /tracking/trackers/1/position ,fff \[" "$OUT/logcat-camfbt.txt"; then
+    ok "pacote OSC do tracker 1 chegou no receptor interno: $(grep -oE 'Loopback: recebido /tracking/trackers/1/position ,fff \[[^]]*\]' "$OUT/logcat-camfbt.txt" | head -1)"
   else
-    bad "loopback não registrou o pacote esperado"
+    bad "nenhum pacote do tracker 1 no receptor interno"
   fi
+  HZ=$(grep -oE "Loopback: [0-9]+[.,][0-9] Hz em /tracking/trackers/1/position" "$OUT/logcat-camfbt.txt" | tail -1 | grep -oE "[0-9]+[.,][0-9]" | tr ',' '.')
+  say "Frequência medida no receptor (tracker 1, posição): ${HZ:-nenhuma} Hz (configurado: 45 Hz)"
+  HZI=${HZ%.*}
+  if [ -n "$HZI" ] && [ "$HZI" -ge 30 ] && [ "$HZI" -le 60 ]; then ok "frequência entre 30 e 60 Hz"; else bad "frequência fora de 30–60 Hz"; fi
+  for a in 3/position 4/position 1/rotation head/position; do
+    if grep -q "/tracking/trackers/$a" "$OUT/logcat-camfbt.txt"; then ok "endereço /tracking/trackers/$a recebido"; else bad "endereço /tracking/trackers/$a não recebido"; fi
+  done
+  if tap_text "Diagnostics"; then sleep 2; shot 04-diagnostico; tap_text "Home" || true; fi
+  tap_text "Disconnect" || bad "botão Disconnect não encontrado"
+  sleep 2
 else
-  bad "botão 'Send 1 test packet' não encontrado"
-fi
-adb exec-out screencap -p >"$OUT/02-um-pacote.png"
-
-# Envio contínuo a 30 Hz
-if tap_text "Continuous send (30 Hz)"; then
-  sleep 5
-  screen_text >"$OUT/tela-continuo.txt"
-  adb exec-out screencap -p >"$OUT/03-continuo-30hz.png"
-  HZ=$(grep -oE '[0-9]+[.,][0-9] Hz' "$OUT/tela-continuo.txt" | head -1)
-  say "Frequência mostrada na tela: ${HZ:-nenhuma}"
-  HZNUM=$(echo "${HZ:-0}" | tr ',' '.' | grep -oE '^[0-9]+')
-  if [ -n "$HZNUM" ] && [ "$HZNUM" -ge 25 ] && [ "$HZNUM" -le 35 ]; then ok "envio contínuo perto de 30 Hz"; else bad "frequência fora de 25-35 Hz"; fi
-  tap_text "Stop continuous send" || bad "botão de parar não encontrado"
-else
-  bad "botão 'Continuous send (30 Hz)' não encontrado"
+  bad "botão Connect não encontrado"
 fi
 
-# Girar a tela e voltar
-adb shell settings put system user_rotation 1
-sleep 3
-adb exec-out screencap -p >"$OUT/04-deitado.png"
-adb shell settings put system user_rotation 0
-sleep 2
-if alive; then ok "app sobreviveu à rotação da tela"; else bad "app fechou ao girar a tela"; fi
+# ---------- Câmera (virtual do emulador) + MediaPipe ----------
+tap_text "Camera" || bad "opção Camera não encontrada"
+if tap_text "Connect"; then
+  sleep 20
+  shot 05-camera
+  applog
+  if grep -q "Câmera FRONT ligada" "$OUT/logcat-camfbt.txt"; then ok "câmera frontal ligada"; else bad "câmera não ligou"; fi
+  MODEL=$(grep -oE "Modelo [A-Z]+ carregado \((GPU|CPU)\)" "$OUT/logcat-camfbt.txt" | head -1)
+  if [ -n "$MODEL" ]; then ok "MediaPipe: $MODEL"; else bad "MediaPipe não carregou o modelo"; fi
+  CAMFPS=$(grep -oE "Desempenho: câmera [0-9]+[.,][0-9] fps" "$OUT/logcat-camfbt.txt" | tail -1 | grep -oE "[0-9]+[.,][0-9]" | tr ',' '.')
+  say "FPS da câmera no emulador: ${CAMFPS:-nenhum} (o emulador é lento; no celular a meta é 30)"
+  if [ -n "$CAMFPS" ] && [ "${CAMFPS%.*}" -ge 1 ]; then ok "câmera entregando frames ao MediaPipe"; else bad "câmera sem frames"; fi
 
-# Segundo plano e volta
-adb shell input keyevent KEYCODE_HOME
+  adb shell settings put system user_rotation 1
+  sleep 4
+  shot 06-deitado
+  adb shell settings put system user_rotation 0
+  sleep 3
+  if alive; then ok "app sobreviveu à rotação da tela"; else bad "app fechou ao girar a tela"; fi
+  adb shell input keyevent KEYCODE_HOME
+  sleep 4
+  if alive; then ok "rastreamento continua com o app em segundo plano (serviço)"; else bad "app morreu em segundo plano"; fi
+  adb shell am start -n "$PKG/.MainActivity" >/dev/null 2>&1
+  sleep 4
+  tap_text "Disconnect" || bad "botão Disconnect não encontrado (depois de voltar)"
+  sleep 2
+else
+  bad "botão Connect não encontrado (câmera)"
+fi
+
+# ---------- Permissão da câmera negada ----------
+adb shell pm revoke "$PKG" android.permission.CAMERA   # o Android fecha o app ao revogar
 sleep 2
 adb shell am start -n "$PKG/.MainActivity" >/dev/null 2>&1
-sleep 3
-if alive; then ok "app voltou do segundo plano"; else bad "app fechou ao ir para o segundo plano"; fi
+sleep 5
+if tap_text "Connect"; then
+  sleep 3
+  shot 07-pedido-permissao
+  if tap_text "Don.t allow"; then
+    sleep 3
+    shot 08-permissao-negada
+    if alive; then ok "app não fechou ao negar a câmera"; else bad "app fechou ao negar a câmera"; fi
+    if screen_has "Camera permission denied"; then ok "aviso de permissão negada aparece na tela"; else bad "aviso de permissão negada não apareceu"; fi
+  else
+    bad "diálogo de permissão não apareceu"
+  fi
+else
+  bad "botão Connect não encontrado (teste de permissão)"
+fi
 
-adb logcat -d >"$OUT/logcat-completo.txt"
-if grep -q "FATAL EXCEPTION" "$OUT/logcat-completo.txt" && grep -A3 "FATAL EXCEPTION" "$OUT/logcat-completo.txt" | grep -q "$PKG"; then
+adb logcat -d > "$OUT/logcat-completo.txt"
+applog
+if grep -A3 "FATAL EXCEPTION" "$OUT/logcat-completo.txt" | grep -q "$PKG"; then
   bad "travamento (FATAL EXCEPTION) no log"
-  grep -A20 "FATAL EXCEPTION" "$OUT/logcat-completo.txt" | tee -a "$REPORT"
+  grep -A25 "FATAL EXCEPTION" "$OUT/logcat-completo.txt" | tee -a "$REPORT"
 else
   ok "nenhum travamento no log"
 fi
 
-say "== Fim: $([ $FAIL -eq 0 ] && echo 'TUDO PASSOU' || echo 'HOUVE FALHAS') =="
+say "== Fim ($APK): $([ $FAIL -eq 0 ] && echo 'TUDO PASSOU' || echo 'HOUVE FALHAS') =="
 exit $FAIL

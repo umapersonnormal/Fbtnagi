@@ -24,6 +24,7 @@ import androidx.camera.core.resolutionselector.ResolutionSelector
 import androidx.camera.core.resolutionselector.ResolutionStrategy
 import androidx.camera.lifecycle.ProcessCameraProvider
 import androidx.core.content.ContextCompat
+import androidx.core.graphics.createBitmap
 import androidx.lifecycle.LifecycleOwner
 import com.camfbt.app.config.CameraFacing
 import com.camfbt.app.config.CameraResolution
@@ -169,7 +170,7 @@ class CameraSource(
             // A linha pode ter "sobra" (rowStride): o bitmap bruto usa a largura real da linha.
             val rowPixels = plane.rowStride / plane.pixelStride
             val raw = rawBitmap?.takeIf { it.width == rowPixels && it.height == image.height }
-                ?: Bitmap.createBitmap(rowPixels, image.height, Bitmap.Config.ARGB_8888).also { rawBitmap = it }
+                ?: createBitmap(rowPixels, image.height).also { rawBitmap = it }
             plane.buffer.rewind()
             raw.copyPixelsFromBuffer(plane.buffer)
 
@@ -177,7 +178,7 @@ class CameraSource(
             val outW = if (rotation % 180 == 0) image.width else image.height
             val outH = if (rotation % 180 == 0) image.height else image.width
             val target = pool[poolIndex]?.takeIf { it.width == outW && it.height == outH }
-                ?: Bitmap.createBitmap(outW, outH, Bitmap.Config.ARGB_8888).also { pool[poolIndex] = it }
+                ?: createBitmap(outW, outH).also { pool[poolIndex] = it }
             poolIndex = (poolIndex + 1) % pool.size
             matrix.reset()
             matrix.postTranslate(-image.width / 2f, -image.height / 2f)
@@ -212,8 +213,11 @@ class CameraSource(
         return if (age in 0..2_000_000_000L) nowNano - age else nowNano
     }
 
-    /** Desliga a câmera e libera a thread. */
-    fun stop() {
+    /**
+     * Desliga a câmera e libera a thread. [cleanupOnAnalysisThread] roda na thread de análise
+     * depois do último frame (ex.: fechar o MediaPipe com segurança).
+     */
+    fun stop(cleanupOnAnalysisThread: () -> Unit = {}) {
         ContextCompat.getMainExecutor(context).execute {
             try {
                 analysis?.clearAnalyzer()
@@ -222,6 +226,13 @@ class CameraSource(
                 AppLog.w(TAG, "Erro ao desligar a câmera: ${e.message}")
             }
             camera = null
+            executor.execute {
+                try {
+                    cleanupOnAnalysisThread()
+                } catch (e: Exception) {
+                    AppLog.w(TAG, "Erro na limpeza: ${e.message}")
+                }
+            }
             executor.shutdown()
         }
     }
