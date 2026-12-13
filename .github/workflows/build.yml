@@ -109,20 +109,19 @@ jobs:
       - name: Abrir o app no emulador Android 17 e testar (debug e release com R8)
         id: emulator
         continue-on-error: true
-        uses: reactivecircus/android-emulator-runner@v2
-        with:
-          api-level: 37.0
-          target: google_apis
-          arch: x86_64
-          profile: pixel_6
-          disable-animations: true
-          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back emulated -camera-front emulated
-          script: bash .github/scripts/emulator-smoke.sh app-emulator-debug.apk emulator-debug; A=$?; bash .github/scripts/emulator-smoke.sh app-emulator-release.apk emulator-release; B=$?; exit $((A | B))
+        timeout-minutes: 45
+        run: bash .github/scripts/run-emulator.sh
 
       - name: Resumo do emulador
         if: always()
         run: |
           : > reports/emulator.txt
+          if [ -f reports/emulator-setup.txt ]; then
+            echo "--- Preparação do emulador:" >> reports/emulator.txt
+            cat reports/emulator-setup.txt >> reports/emulator.txt
+            MSG=$(sed ':a;N;$!ba;s/%/%25/g;s/\r//g;s/\n/%0A/g' reports/emulator-setup.txt)
+            echo "::notice title=Emulador (preparação)::$MSG"
+          fi
           for d in emulator-debug emulator-release; do
             if [ -f "$d/report.txt" ]; then
               cat "$d/report.txt" >> reports/emulator.txt
