@@ -31,6 +31,10 @@ class PoseDetector(
 
     private var lastTimestampMs = 0L
 
+    /** Tempo da IA no último frame (ms), com ou sem pessoa encontrada. */
+    var lastInferenceMs = 0f
+        private set
+
     init {
         val appContext = context.applicationContext
         var created: PoseLandmarker? = null
@@ -79,6 +83,7 @@ class PoseDetector(
         val start = SystemClock.elapsedRealtimeNanos()
         val result = landmarker.detectForVideo(BitmapImageBuilder(bitmap).build(), ts)
         val inferenceMs = (SystemClock.elapsedRealtimeNanos() - start) / 1e6f
+        lastInferenceMs = inferenceMs
 
         val norm = result.landmarks().firstOrNull() ?: return null
         val world = result.worldLandmarks().firstOrNull() ?: return null

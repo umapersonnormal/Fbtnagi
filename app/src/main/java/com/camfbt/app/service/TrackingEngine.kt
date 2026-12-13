@@ -272,6 +272,7 @@ object TrackingEngine {
             } catch (e: Exception) {
                 AppLog.e(TAG, "Erro do MediaPipe", e)
             }
+            lastInferenceMs = det.lastInferenceMs
         }
         _preview.value = PreviewFrame(
             bitmap = bitmap,
@@ -282,10 +283,7 @@ object TrackingEngine {
             frontCamera = front,
             seq = previewSeq++,
         )
-        if (frame != null) {
-            lastInferenceMs = frame.inferenceMs
-            processFrame(frame, s)
-        }
+        if (frame != null) processFrame(frame, s)
     }
 
     private fun ensureDetector(model: PoseModel, gpu: Boolean): PoseDetector? {
@@ -638,7 +636,8 @@ object TrackingEngine {
                 cameraFps = camFrames.getAndSet(0) / dt,
                 poseFps = poseFrames.getAndSet(0) / dt,
                 inferenceMs = lastInferenceMs,
-                latencyMs = if (running) lastLatencyMs else 0f,
+                // Sem corpo visível o último valor ficaria "congelado": mostra 0 (a tela exibe "–").
+                latencyMs = if (bodyVisible) lastLatencyMs else 0f,
                 oscPacketsPerSec = oscPackets.getAndSet(0) / dt,
                 oscPacketsTotal = oscTotal.get(),
                 oscError = oscError,
