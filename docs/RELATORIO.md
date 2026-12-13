@@ -1,6 +1,6 @@
 # CamFBT — Relatório final (Fase 9: validação)
 
-Versão validada: **1.0.6** (versionCode 6), commit `197ecbb`, branch `claude/intelligent-feynman-3nz3bs`.
+Versão validada: **1.0.9** (versionCode 9), commit `d6941b3`, branch `claude/intelligent-feynman-3nz3bs`.
 
 ## 1. Verificações automáticas (feitas de verdade)
 
@@ -19,7 +19,29 @@ Feitas em dois lugares: no ambiente do Claude (Linux com Android SDK) e no GitHu
 
 ## 2. Teste automático no emulador (GitHub Actions, Android 15)
 
-EMULATOR_RESULTS
+Executado no GitHub Actions (build `build-5`, conclusão **success**) em um emulador Android 15 (API 35, x86_64),
+duas vezes: com o APK de **debug** e com o APK de **release encolhido pelo R8** (o que testa as regras do MediaPipe).
+Relatório completo na página da versão: https://github.com/umapersonnormal/Fbtnagi/releases/tag/build-5
+
+| Verificação | Debug | Release (R8) |
+|---|---|---|
+| Instalação (`adb install`) | Passou | Passou |
+| Abre sem travar | Passou | Passou |
+| Assistente de primeira execução aparece | Passou | Passou |
+| Simulação + Teste local: pacote `/tracking/trackers/1/position ,fff [-0.000, 0.920, 0.000]` recebido | Passou | Passou |
+| Frequência medida no receptor (configurado 45 Hz) | 42,4 Hz | **45,1 Hz** |
+| Endereços `/1/rotation`, `/3/position`, `/4/position`, `/head/position` recebidos | Passou | Passou |
+| Aba Diagnóstico abre | Passou | Passou |
+| Câmera frontal liga (câmera virtual do emulador) | Passou | Passou |
+| MediaPipe carrega o modelo Full (a GPU do emulador falhou e o app passou sozinho para a CPU) | Passou | Passou |
+| Câmera entrega frames ao MediaPipe (~16 fps no emulador) | Passou | Passou |
+| Gira a tela sem fechar | Passou | Passou |
+| Continua rastreando com o app em segundo plano (serviço) | Passou | Passou |
+| Nega a permissão da câmera: app não fecha e mostra o aviso | Passou | Passou |
+| Nenhum travamento (FATAL EXCEPTION) no log | Passou | Passou |
+
+O APK publicado foi baixado de novo pelo link público (`releases/latest/download/CamFBT-debug.apk`) e conferido:
+SHA-256 `991e6c03…5072`, assinatura válida.
 
 ## 3. Permissões do APK (e por quê)
 
@@ -69,7 +91,16 @@ Marque cada item como **passou** ou **falhou**. Se falhar: **Diagnóstico > Copi
 
 ## 7. O APK está pronto?
 
-READY_VERDICT
+**Sim, os itens críticos passaram**: build, testes, assinatura, instalação (no emulador) e OSC correto no loopback
+(endereços, tipo `,fff`, valores e frequência de 30 a 60 Hz), no APK de debug e no de release.
+
+Isso **não** quer dizer que o rastreamento já está bom no seu corpo e no seu VRChat: os itens 6 a 12 da seção 5
+dependem do celular real, da câmera com você na frente e do Quest, e ainda não foram testados.
+
+Arquivos:
+- **CamFBT-debug.apk 1.0.9**: https://github.com/umapersonnormal/Fbtnagi/releases/latest (recomendado para testar).
+- **CamFBT-release-1.0.9.apk**: assinado com a sua chave secreta (CN=CamFBT, SHA-256 do certificado `3591b2ef…a507`),
+  enviado na conversa. Não instala por cima do debug (assinaturas diferentes): desinstale antes de trocar.
 
 ## 8. Limitações honestas (uma câmera só)
 
