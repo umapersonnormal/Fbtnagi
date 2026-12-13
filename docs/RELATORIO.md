@@ -153,3 +153,11 @@ aviso claro com os botões "Permitir rede local" e "Abrir configurações do app
 | Todos os outros testes do emulador (loopback 44–45 Hz, câmera, MediaPipe, rotação, segundo plano, câmera negada) | Passou | Passou |
 
 O teste no emulador passou a usar o **Android 17** (antes era o 15), igual ao celular.
+
+## 12. Teste real do usuário (Galaxy S24 FE, Android 17, VRChat no Quest sem cabo)
+
+| Item | Resultado | Evidência |
+|---|---|---|
+| 12. Teste real no VRChat (versão 1.0.14) | **Passou** | Relato do usuário: "deu tudo certo" no VRChat. Com a suavização no máximo, o movimento ficou um pouco atrasado (esperado: mais suavização = mais atraso). |
+
+Os demais itens da seção 5 (6 a 11) não foram relatados um por um.
