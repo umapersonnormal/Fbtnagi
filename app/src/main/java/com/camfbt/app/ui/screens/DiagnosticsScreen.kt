@@ -97,7 +97,8 @@ fun DiagnosticsScreen(
                     val on = id in settings.enabledTrackers
                     Text(
                         "%s%-2d %6.2f %6.2f %6.2f | %5.0f %5.0f %5.0f | %3.0f%%".format(
-                            if (on) "●" else "○", id.oscIndex, p.position.x, p.position.y, p.position.z, e.x, e.y, e.z, p.confidence * 100,
+                            if (on) "●" else "○", id.oscIndex, nz(p.position.x, 0.005f), nz(p.position.y, 0.005f), nz(p.position.z, 0.005f),
+                            nz(e.x, 0.5f), nz(e.y, 0.5f), nz(e.z, 0.5f), p.confidence * 100,
                         ),
                         fontFamily = FontFamily.Monospace,
                         fontSize = 11.sp,
@@ -105,7 +106,7 @@ fun DiagnosticsScreen(
                     )
                 }
                 body.head?.let {
-                    Text("H  %6.2f %6.2f %6.2f".format(it.x, it.y, it.z), fontFamily = FontFamily.Monospace, fontSize = 11.sp)
+                    Text("H  %6.2f %6.2f %6.2f".format(nz(it.x, 0.005f), nz(it.y, 0.005f), nz(it.z, 0.005f)), fontFamily = FontFamily.Monospace, fontSize = 11.sp)
                 }
                 Hint(stringResource(R.string.diag_values_desc))
             }
@@ -160,3 +161,6 @@ fun DiagnosticsScreen(
         LogsPanel(onCopied = onLogsCopied)
     }
 }
+
+/** Evita "-0" na tela: valores menores que [eps] viram 0. */
+private fun nz(v: Float, eps: Float): Float = if (kotlin.math.abs(v) < eps) 0f else v

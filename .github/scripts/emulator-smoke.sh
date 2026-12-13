@@ -40,7 +40,7 @@ except Exception:
     sys.exit(0)
 for n in root.iter("node"):
     t = n.get("text") or ""
-    if re.fullmatch(pat, t, re.I):
+    if re.fullmatch(pat, t):
         x1, y1, x2, y2 = map(int, re.findall(r"\d+", n.get("bounds")))
         if x2 > x1 and y2 > y1:
             print((x1 + x2) // 2, (y1 + y2) // 2)

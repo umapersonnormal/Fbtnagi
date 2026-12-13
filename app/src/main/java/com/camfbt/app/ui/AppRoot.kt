@@ -20,6 +20,7 @@ import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -136,64 +137,67 @@ fun AppRoot(actions: AppActions, cameraDenied: Boolean, localNetworkDenied: Bool
                     )
                 }
             }
-            LazyColumn(
-                modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 0.dp, bottom = inner.calculateBottomPadding() + 32.dp),
-            ) {
-                item {
-                    when (tab) {
-                        0 -> HomeScreen(
-                            settings = settings,
-                            session = session,
-                            metrics = metrics,
-                            preview = preview,
-                            calState = calState,
-                            cameraDenied = cameraDenied,
-                            localNetworkProblem = localNetworkDenied || metrics.localNetworkBlocked,
-                            onAllowLocalNetwork = actions::requestLocalNetworkPermission,
-                            onUpdate = update,
-                            onConnect = actions::connect,
-                            onDisconnect = actions::disconnect,
-                            onCalibrate = engine::calibrate,
-                            onOpenAppSettings = actions::openAppSettings,
-                        )
-                        1 -> CalibrationScreen(
-                            settings = settings,
-                            sessionStatus = session.status,
-                            calibration = calibration,
-                            calState = calState,
-                            onUpdate = update,
-                            onCalibrate = engine::calibrate,
-                            onReset = engine::resetCalibration,
-                        )
-                        2 -> TrackersScreen(
-                            settings = settings,
-                            sessionStatus = session.status,
-                            test = test,
-                            onUpdate = update,
-                            onSendTest = actions::sendTestTracker,
-                            onStopTest = engine::stopTestTracker,
-                        )
-                        3 -> SmoothingScreen(settings, update)
-                        4 -> AdvancedScreen(
-                            settings = settings,
-                            metrics = metrics,
-                            onUpdate = update,
-                            onCameraSettingChanged = engine::applyCameraSettings,
-                            onLanguage = actions::setLanguage,
-                            onRunWizard = { update { it.copy(wizardDone = false) } },
-                            onResetSettings = { engine.settingsStore.resetToDefaults() },
-                        )
-                        else -> DiagnosticsScreen(
-                            settings = settings,
-                            body = body,
-                            metrics = metrics,
-                            perf = perf,
-                            loopback = loopback,
-                            onSendLoopbackPacket = engine::sendLoopbackTestPacket,
-                            onClearLoopback = engine::clearLoopback,
-                            onLogsCopied = { scope.launch { snackbar.showSnackbar(copiedText) } },
-                        )
+            // key(tab): cada aba tem a sua rolagem e abre do topo.
+            key(tab) {
+                LazyColumn(
+                    modifier = Modifier.fillMaxSize(),
+                    contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 0.dp, bottom = inner.calculateBottomPadding() + 32.dp),
+                ) {
+                    item {
+                        when (tab) {
+                            0 -> HomeScreen(
+                                settings = settings,
+                                session = session,
+                                metrics = metrics,
+                                preview = preview,
+                                calState = calState,
+                                cameraDenied = cameraDenied,
+                                localNetworkProblem = localNetworkDenied || metrics.localNetworkBlocked,
+                                onAllowLocalNetwork = actions::requestLocalNetworkPermission,
+                                onUpdate = update,
+                                onConnect = actions::connect,
+                                onDisconnect = actions::disconnect,
+                                onCalibrate = engine::calibrate,
+                                onOpenAppSettings = actions::openAppSettings,
+                            )
+                            1 -> CalibrationScreen(
+                                settings = settings,
+                                sessionStatus = session.status,
+                                calibration = calibration,
+                                calState = calState,
+                                onUpdate = update,
+                                onCalibrate = engine::calibrate,
+                                onReset = engine::resetCalibration,
+                            )
+                            2 -> TrackersScreen(
+                                settings = settings,
+                                sessionStatus = session.status,
+                                test = test,
+                                onUpdate = update,
+                                onSendTest = actions::sendTestTracker,
+                                onStopTest = engine::stopTestTracker,
+                            )
+                            3 -> SmoothingScreen(settings, update)
+                            4 -> AdvancedScreen(
+                                settings = settings,
+                                metrics = metrics,
+                                onUpdate = update,
+                                onCameraSettingChanged = engine::applyCameraSettings,
+                                onLanguage = actions::setLanguage,
+                                onRunWizard = { update { it.copy(wizardDone = false) } },
+                                onResetSettings = { engine.settingsStore.resetToDefaults() },
+                            )
+                            else -> DiagnosticsScreen(
+                                settings = settings,
+                                body = body,
+                                metrics = metrics,
+                                perf = perf,
+                                loopback = loopback,
+                                onSendLoopbackPacket = engine::sendLoopbackTestPacket,
+                                onClearLoopback = engine::clearLoopback,
+                                onLogsCopied = { scope.launch { snackbar.showSnackbar(copiedText) } },
+                            )
+                        }
                     }
                 }
             }

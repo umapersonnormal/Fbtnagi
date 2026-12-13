@@ -49,7 +49,7 @@ fun WizardScreen(
     val bodies = listOf(R.string.wiz1_body, R.string.wiz2_body, R.string.wiz3_body, R.string.wiz4_body)
 
     Column(modifier.fillMaxSize().padding(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        Row {
+        Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
             Text(stringResource(R.string.wiz_step, step + 1, 4), color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
             TextButton(onClick = onFinish) { Text(stringResource(R.string.wiz_skip), color = Muted) }
         }
