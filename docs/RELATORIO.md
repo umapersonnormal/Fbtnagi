@@ -47,6 +47,7 @@ SHA-256 `991e6c03…5072`, assinatura válida.
 
 | Permissão | Por quê |
 |---|---|
+| `ACCESS_LOCAL_NETWORK` | **Android 17:** sem ela, o Android bloqueia o envio ao Quest/PC na rede de casa (erro EPERM). Pedida ao conectar. |
 | `CAMERA` | Ver o seu corpo (pedida na hora; se negar, o app não fecha e o modo Simulação funciona). |
 | `INTERNET` | Enviar os pacotes OSC (UDP) para o Quest/PC. |
 | `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_CAMERA`, `FOREGROUND_SERVICE_CONNECTED_DEVICE` | Serviço com notificação para o rastreamento não morrer com a tela apagada. O Android 14+ exige declarar o tipo. |
@@ -129,3 +130,26 @@ Em qualquer erro: **Diagnóstico > Copiar logs** e cole na conversa.
 - **Outras formas de enviar ao VRChat**: driver SteamVR (como o Driver4VR) para PCVR, ou o protocolo do SlimeVR Server.
 - **Sensores do celular** (acelerômetro) para corrigir automaticamente a inclinação da câmera.
 - **Calibração contínua** do chão e da escala enquanto você se mexe.
+
+## 11. Correção depois do primeiro teste no celular: erro EPERM (Android 17)
+
+**Problema relatado:** ao conectar ao VRChat, aparecia "Erro de rede: sendto failed: EPERM (Operation not permitted)".
+
+**Causa (confirmada na documentação oficial):** no Android 17, apps feitos para o Android 17 ficam bloqueados de falar
+com aparelhos da rede local (Quest/PC) sem a permissão `ACCESS_LOCAL_NETWORK` (grupo "Dispositivos próximos").
+No UDP, o bloqueio aparece como EPERM. Fonte: https://developer.android.com/privacy-and-security/local-network-permission
+
+**Correção (versão 1.0.14):** o app declara a permissão, pede ao tocar em Conectar (e no tracker de teste), mostra um
+aviso claro com os botões "Permitir rede local" e "Abrir configurações do app", e reconhece o EPERM para explicar a causa.
+
+**Validação automática (GitHub Actions, build `build-9`, emulador Android 17 / API 37, debug e release):**
+
+| Verificação | Debug | Release (R8) |
+|---|---|---|
+| Negar a rede local: app não fecha e mostra o aviso | Passou | Passou |
+| Permitir pelo botão "Allow local network" | Passou | Passou |
+| Sessão para 10.0.2.2:9000 (IP privado = rede local) sem EPERM | Passou | Passou |
+| Pacotes OSC por segundo saindo para a rede local | 286 | 294 |
+| Todos os outros testes do emulador (loopback 44–45 Hz, câmera, MediaPipe, rotação, segundo plano, câmera negada) | Passou | Passou |
+
+O teste no emulador passou a usar o **Android 17** (antes era o 15), igual ao celular.
