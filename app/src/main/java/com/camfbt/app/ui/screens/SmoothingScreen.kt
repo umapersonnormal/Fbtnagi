@@ -3,12 +3,14 @@ package com.camfbt.app.ui.screens
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.camfbt.app.R
+import com.camfbt.app.ui.components.AppOutlinedButton
 import com.camfbt.app.config.AppSettings
 import com.camfbt.app.config.FilterSettings
 import com.camfbt.app.ui.components.Hint
@@ -21,13 +23,13 @@ fun SmoothingScreen(settings: AppSettings, onUpdate: ((AppSettings) -> AppSettin
     val f = settings.filter
     fun setF(change: (FilterSettings) -> FilterSettings) = onUpdate { it.copy(filter = change(it.filter)) }
 
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    Column {
         SectionCard(stringResource(R.string.smooth_presets)) {
             Hint(stringResource(R.string.smooth_presets_desc))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedButton(onClick = { setF { FilterSettings.SMOOTH } }) { Text(stringResource(R.string.preset_smooth)) }
-                OutlinedButton(onClick = { setF { FilterSettings.BALANCED } }) { Text(stringResource(R.string.preset_balanced)) }
-                OutlinedButton(onClick = { setF { FilterSettings.RESPONSIVE } }) { Text(stringResource(R.string.preset_fast)) }
+                AppOutlinedButton(onClick = { setF { FilterSettings.SMOOTH } }, modifier = Modifier.weight(1f), horizontalPadding = 6.dp) { Text(stringResource(R.string.preset_smooth), maxLines = 1, fontSize = 13.sp) }
+                AppOutlinedButton(onClick = { setF { FilterSettings.BALANCED } }, modifier = Modifier.weight(1f), horizontalPadding = 6.dp) { Text(stringResource(R.string.preset_balanced), maxLines = 1, fontSize = 13.sp) }
+                AppOutlinedButton(onClick = { setF { FilterSettings.RESPONSIVE } }, modifier = Modifier.weight(1f), horizontalPadding = 6.dp) { Text(stringResource(R.string.preset_fast), maxLines = 1, fontSize = 13.sp) }
             }
         }
 

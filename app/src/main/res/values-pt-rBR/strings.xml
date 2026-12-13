@@ -17,10 +17,15 @@
     <string name="preview_placeholder">Câmera desligada. Toque em \"Conectar\" para começar.\n\nFique a 2–3 m, com o corpo inteiro aparecendo.</string>
     <string name="m_camera_fps">fps câmera</string>
     <string name="m_pose_fps">fps pose</string>
-    <string name="m_latency">latência</string>
-    <string name="m_osc">OSC</string>
-    <string name="m_temp">temp.</string>
+    <string name="m_latency">latência ms</string>
+    <string name="m_osc">osc/s</string>
+    <string name="m_temp">temperatura</string>
     <string name="m_battery">bateria</string>
+    <string name="m_battery_charging">carregando</string>
+    <string name="top_live">enviando</string>
+    <string name="top_idle">parado</string>
+    <string name="top_error">erro</string>
+    <string name="top_no_body">sem corpo</string>
     <string name="warn_hot">O celular está quente. Ligue o Modo econômico (aba Avançado), baixe o FPS da câmera ou use um ventilador. Quente, o Android deixa o celular mais lento e o rastreamento piora.</string>
     <string name="camera_denied">Permissão da câmera negada. O app continua funcionando no modo Simulação. Para usar a câmera, permita nas configurações do app.</string>
     <string name="btn_open_settings">Abrir configurações do app</string>
@@ -184,7 +189,7 @@
     <string name="view_mirror">Espelho</string>
     <string name="view_side">Lado</string>
     <string name="view_top">Cima</string>
-    <string name="diag_3d_desc">Visão \"Espelho\": a sua DIREITA aparece à DIREITA da tela. Levante a perna direita: a perna LARANJA tem que subir. Eixos: vermelho = X (direita), verde = Y (cima), azul = Z (frente). Seta amarela no chão = frente. Arraste para girar.</string>
+    <string name="diag_3d_desc">Visão \"Espelho\": a sua DIREITA aparece à DIREITA da tela. Levante a perna direita: a perna LARANJA tem que subir. Eixos: vermelho = X (direita), verde = Y (cima), azul = Z (frente). Linha branca no chão = frente. Arraste para girar.</string>
     <string name="legend_left">■ esquerda (azul)</string>
     <string name="legend_right">■ direita (laranja)</string>
     <string name="diag_contacts">Pé esquerdo no chão: %1$s · pé direito no chão: %2$s · calibrado: %3$s</string>

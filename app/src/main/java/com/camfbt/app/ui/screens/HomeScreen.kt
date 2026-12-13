@@ -5,26 +5,25 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -41,15 +40,24 @@ import com.camfbt.app.service.Metrics
 import com.camfbt.app.service.PreviewFrame
 import com.camfbt.app.service.SessionState
 import com.camfbt.app.service.SessionStatus
+import com.camfbt.app.service.TrackingEngine
+import com.camfbt.app.ui.components.AppButton
+import com.camfbt.app.ui.components.AppOutlinedButton
 import com.camfbt.app.ui.components.CameraPreview
 import com.camfbt.app.ui.components.Hint
 import com.camfbt.app.ui.components.MetricChip
 import com.camfbt.app.ui.components.SectionCard
 import com.camfbt.app.ui.components.SegmentedChoice
+import com.camfbt.app.ui.components.StatusDot
+import com.camfbt.app.ui.theme.ErrorColor
+import com.camfbt.app.ui.theme.Faint
+import com.camfbt.app.ui.theme.Hairline
+import com.camfbt.app.ui.theme.Muted
 import com.camfbt.app.ui.theme.OkColor
+import com.camfbt.app.ui.theme.Paper
 import com.camfbt.app.ui.theme.WarnColor
 
-/** Tela principal: câmera + esqueleto, IP, porta, Conectar, Calibrar e números ao vivo. */
+/** Tela principal: câmera + esqueleto, estado, números ao vivo, conexão, Calibrar e dicas. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun HomeScreen(
@@ -68,52 +76,61 @@ fun HomeScreen(
     onOpenAppSettings: () -> Unit,
 ) {
     val running = session.status == SessionStatus.RUNNING || session.status == SessionStatus.STARTING
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    Column {
+        Spacer(Modifier.height(8.dp))
         CameraPreview(
             frame = preview,
             mirror = settings.mirrorPreview && preview?.frontCamera == true,
             placeholder = stringResource(R.string.preview_placeholder),
         )
-
+        Spacer(Modifier.height(16.dp))
         StatusLine(session, metrics)
+        Spacer(Modifier.height(16.dp))
 
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            val normal = Paper
             MetricChip(stringResource(R.string.m_camera_fps), "%.0f".format(metrics.cameraFps))
-            MetricChip(stringResource(R.string.m_pose_fps), "%.0f".format(metrics.poseFps), if (running && metrics.poseFps in 0.1f..19.9f) WarnColor else MaterialTheme.colorScheme.onSurface)
-            MetricChip(stringResource(R.string.m_latency), if (metrics.latencyMs > 0) "%.0f ms".format(metrics.latencyMs) else "–", if (metrics.latencyMs > 100f) WarnColor else MaterialTheme.colorScheme.onSurface)
-            MetricChip(stringResource(R.string.m_osc), "%.0f/s".format(metrics.oscPacketsPerSec))
-            MetricChip(stringResource(R.string.m_temp), if (metrics.batteryTempC > 0) "%.0f °C".format(metrics.batteryTempC) else "–", if (metrics.batteryTempC >= 42f) WarnColor else MaterialTheme.colorScheme.onSurface)
-            MetricChip(stringResource(R.string.m_battery), if (metrics.batteryPercent >= 0) "${metrics.batteryPercent}%${if (metrics.charging) "⚡" else ""}" else "–")
+            MetricChip(stringResource(R.string.m_pose_fps), "%.0f".format(metrics.poseFps), if (running && metrics.poseFps in 0.1f..19.9f) WarnColor else normal)
+            MetricChip(stringResource(R.string.m_latency), if (metrics.latencyMs > 0) "%.0f".format(metrics.latencyMs) else "–", if (metrics.latencyMs > 100f) WarnColor else normal)
+            MetricChip(stringResource(R.string.m_osc), "%.0f".format(metrics.oscPacketsPerSec))
+            MetricChip(stringResource(R.string.m_temp), if (metrics.batteryTempC > 0) "%.0f°".format(metrics.batteryTempC) else "–", if (metrics.batteryTempC >= 42f) WarnColor else normal)
+            MetricChip(
+                stringResource(if (metrics.charging) R.string.m_battery_charging else R.string.m_battery),
+                if (metrics.batteryPercent >= 0) "${metrics.batteryPercent}%" else "–",
+            )
         }
 
         if (metrics.thermalStatus >= 3 || metrics.batteryTempC >= 43f) {
+            Spacer(Modifier.height(12.dp))
             Hint(stringResource(R.string.warn_hot), WarnColor)
         }
         if (localNetworkProblem && settings.destination == Destination.VRCHAT) {
-            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Hint(stringResource(R.string.local_network_denied), MaterialTheme.colorScheme.error)
+            Spacer(Modifier.height(16.dp))
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Hint(stringResource(R.string.local_network_denied), ErrorColor)
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Button(onClick = onAllowLocalNetwork) { Text(stringResource(R.string.btn_allow_local_network)) }
-                    OutlinedButton(onClick = onOpenAppSettings) { Text(stringResource(R.string.btn_open_settings)) }
+                    AppButton(onClick = onAllowLocalNetwork) { Text(stringResource(R.string.btn_allow_local_network)) }
+                    AppOutlinedButton(onClick = onOpenAppSettings) { Text(stringResource(R.string.btn_open_settings)) }
                 }
             }
         }
         if (cameraDenied) {
-            Column {
-                Hint(stringResource(R.string.camera_denied), MaterialTheme.colorScheme.error)
-                OutlinedButton(onClick = onOpenAppSettings) { Text(stringResource(R.string.btn_open_settings)) }
+            Spacer(Modifier.height(16.dp))
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Hint(stringResource(R.string.camera_denied), ErrorColor)
+                AppOutlinedButton(onClick = onOpenAppSettings) { Text(stringResource(R.string.btn_open_settings)) }
             }
         }
 
         SectionCard(stringResource(R.string.connection_title)) {
-            Text(stringResource(R.string.label_source), style = MaterialTheme.typography.labelLarge)
+            FieldLabel(stringResource(R.string.label_source))
             SegmentedChoice(
                 options = DataSource.entries,
                 selected = settings.source,
                 label = { stringResource(if (it == DataSource.CAMERA) R.string.source_camera else R.string.source_sim) },
                 onSelect = { v -> if (!running) onUpdate { it.copy(source = v) } },
             )
-            Text(stringResource(R.string.label_destination), style = MaterialTheme.typography.labelLarge)
+            FieldLabel(stringResource(R.string.label_destination))
             SegmentedChoice(
                 options = Destination.entries,
                 selected = settings.destination,
@@ -126,35 +143,37 @@ fun HomeScreen(
                 Hint(stringResource(R.string.loopback_explain))
             }
             if (!running) {
-                Button(
+                AppButton(
                     onClick = onConnect,
                     enabled = settings.destination == Destination.LOOPBACK || NetValidation.isValidIpv4(settings.targetIp),
-                    modifier = Modifier.fillMaxWidth().height(56.dp),
-                ) { Text(stringResource(R.string.btn_connect), fontSize = 18.sp) }
+                    modifier = Modifier.fillMaxWidth(),
+                    height = 52.dp,
+                ) { Text(stringResource(R.string.btn_connect), fontSize = 16.sp) }
             } else {
-                Button(
+                AppOutlinedButton(
                     onClick = onDisconnect,
-                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error),
-                    modifier = Modifier.fillMaxWidth().height(56.dp),
-                ) { Text(stringResource(R.string.btn_disconnect), fontSize = 18.sp) }
+                    danger = true,
+                    modifier = Modifier.fillMaxWidth(),
+                    height = 52.dp,
+                ) { Text(stringResource(R.string.btn_disconnect), fontSize = 16.sp) }
             }
         }
 
-        // Botão grande de calibrar (você estará longe do celular: há voz e vibração).
-        Button(
-            onClick = onCalibrate,
-            enabled = session.status == SessionStatus.RUNNING &&
-                calState !is CalibrationState.Countdown && calState != CalibrationState.Capturing,
-            colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.secondary),
-            modifier = Modifier.fillMaxWidth().height(64.dp),
-        ) {
-            Text(
-                stringResource(R.string.btn_calibrate_in, settings.calibrationDelaySec),
-                fontSize = 20.sp,
-                fontWeight = FontWeight.Bold,
-            )
+        // Calibrar: botão grande (você estará longe do celular; há voz e vibração).
+        SectionCard(stringResource(R.string.tab_calibration)) {
+            val canCalibrate = session.status == SessionStatus.RUNNING &&
+                calState !is CalibrationState.Countdown && calState != CalibrationState.Capturing
+            if (canCalibrate) {
+                AppButton(onClick = onCalibrate, modifier = Modifier.fillMaxWidth(), height = 56.dp) {
+                    Text(stringResource(R.string.btn_calibrate_in, settings.calibrationDelaySec), fontSize = 16.sp)
+                }
+            } else {
+                AppOutlinedButton(onClick = onCalibrate, enabled = false, modifier = Modifier.fillMaxWidth(), height = 56.dp) {
+                    Text(stringResource(R.string.btn_calibrate_in, settings.calibrationDelaySec), fontSize = 16.sp)
+                }
+            }
+            CalibrationStatusText(calState)
         }
-        CalibrationStatusText(calState)
 
         SectionCard(stringResource(R.string.tips_title)) {
             Hint(stringResource(R.string.tips_body))
@@ -163,19 +182,30 @@ fun HomeScreen(
     }
 }
 
+/** Rótulo pequeno acima de um grupo de opções. */
+@Composable
+fun FieldLabel(text: String) {
+    Text(text, style = MaterialTheme.typography.bodyMedium, color = Muted)
+}
+
+/** Linha de estado: bolinha colorida + texto. Cor só quando significa algo. */
 @Composable
 private fun StatusLine(session: SessionState, metrics: Metrics) {
     val (text, color) = when {
-        session.status == SessionStatus.ERROR -> stringResource(R.string.status_error, session.message ?: "?") to MaterialTheme.colorScheme.error
-        session.status == SessionStatus.STOPPED -> stringResource(R.string.status_stopped) to MaterialTheme.colorScheme.onSurfaceVariant
-        session.status == SessionStatus.STARTING -> stringResource(R.string.status_starting) to MaterialTheme.colorScheme.primary
-        metrics.localNetworkBlocked -> stringResource(R.string.err_local_network) to MaterialTheme.colorScheme.error
-        metrics.oscError != null -> stringResource(R.string.status_osc_error, metrics.oscError) to MaterialTheme.colorScheme.error
+        session.status == SessionStatus.ERROR -> stringResource(R.string.status_error, session.message ?: "?") to ErrorColor
+        session.status == SessionStatus.STOPPED -> stringResource(R.string.status_stopped) to Faint
+        session.status == SessionStatus.STARTING -> stringResource(R.string.status_starting) to Muted
+        metrics.localNetworkBlocked -> stringResource(R.string.err_local_network) to ErrorColor
+        metrics.oscError != null -> stringResource(R.string.status_osc_error, metrics.oscError) to ErrorColor
         !metrics.bodyVisible -> stringResource(R.string.status_no_body) to WarnColor
         else -> stringResource(R.string.status_sending, session.target) to OkColor
     }
-    Column {
-        Text(text, color = color, fontWeight = FontWeight.SemiBold)
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            StatusDot(color)
+            Spacer(Modifier.width(10.dp))
+            Text(text, style = MaterialTheme.typography.bodyLarge, color = Paper)
+        }
         if (session.status == SessionStatus.RUNNING && session.message != null) Hint(session.message, WarnColor)
         if (session.usingGpu != null && session.status == SessionStatus.RUNNING) {
             Hint(stringResource(if (session.usingGpu) R.string.ai_on_gpu else R.string.ai_on_cpu))
@@ -190,6 +220,16 @@ fun IpPortFields(settings: AppSettings, onUpdate: ((AppSettings) -> AppSettings)
     var portText by remember { mutableStateOf(settings.targetPort.toString()) }
     val ipValid = NetValidation.isValidIpv4(ipText)
     val hint = if (ipValid) NetValidation.hintFor(ipText) else null
+    val colors = OutlinedTextFieldDefaults.colors(
+        focusedBorderColor = Paper,
+        unfocusedBorderColor = Hairline,
+        focusedLabelColor = Paper,
+        unfocusedLabelColor = Muted,
+        cursorColor = Paper,
+        errorBorderColor = ErrorColor,
+        errorLabelColor = ErrorColor,
+    )
+    val numbers = MaterialTheme.typography.bodyLarge.copy(fontFamily = FontFamily.Monospace)
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         OutlinedTextField(
             value = ipText,
@@ -199,8 +239,11 @@ fun IpPortFields(settings: AppSettings, onUpdate: ((AppSettings) -> AppSettings)
                 if (NetValidation.isValidIpv4(clean)) onUpdate { it.copy(targetIp = clean) }
             },
             label = { Text(stringResource(R.string.label_ip)) },
-            placeholder = { Text("192.168.0.15") },
+            placeholder = { Text("192.168.0.15", color = Faint) },
             singleLine = true,
+            textStyle = numbers,
+            shape = MaterialTheme.shapes.medium,
+            colors = colors,
             isError = ipText.isNotEmpty() && !ipValid,
             supportingText = {
                 when {
@@ -220,9 +263,12 @@ fun IpPortFields(settings: AppSettings, onUpdate: ((AppSettings) -> AppSettings)
             },
             label = { Text(stringResource(R.string.label_port)) },
             singleLine = true,
+            textStyle = numbers,
+            shape = MaterialTheme.shapes.medium,
+            colors = colors,
             isError = NetValidation.parsePort(portText) == null,
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done),
-            modifier = Modifier.width(110.dp),
+            modifier = Modifier.width(104.dp),
         )
     }
 }
@@ -242,14 +288,20 @@ fun CalibrationStatusText(state: CalibrationState) {
         CalibrationState.Idle -> Unit
         is CalibrationState.Countdown -> Text(
             stringResource(R.string.cal_countdown, state.secondsLeft),
-            fontSize = 28.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.secondary,
+            style = MaterialTheme.typography.headlineSmall.copy(fontFamily = FontFamily.Monospace),
+            color = Paper,
             modifier = Modifier.padding(vertical = 4.dp),
         )
-        CalibrationState.Capturing -> Text(stringResource(R.string.cal_capturing), fontSize = 22.sp, color = MaterialTheme.colorScheme.primary)
-        is CalibrationState.Success -> Text(stringResource(R.string.cal_success), color = OkColor, fontWeight = FontWeight.SemiBold)
+        CalibrationState.Capturing -> Text(stringResource(R.string.cal_capturing), style = MaterialTheme.typography.titleLarge, color = Paper)
+        is CalibrationState.Success -> Row(verticalAlignment = Alignment.CenterVertically) {
+            StatusDot(OkColor)
+            Spacer(Modifier.width(10.dp))
+            Text(stringResource(R.string.cal_success), color = Paper)
+        }
         is CalibrationState.Failed -> Text(
-            stringResource(R.string.cal_failed, stringResource(com.camfbt.app.service.TrackingEngine.calibrationErrorText(state.error))),
-            color = Color(0xFFFF6B6B),
+            stringResource(R.string.cal_failed, stringResource(TrackingEngine.calibrationErrorText(state.error))),
+            color = ErrorColor,
+            style = MaterialTheme.typography.bodyMedium,
         )
     }
 }

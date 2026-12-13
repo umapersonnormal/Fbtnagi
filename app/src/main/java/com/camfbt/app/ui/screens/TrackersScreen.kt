@@ -3,15 +3,15 @@ package com.camfbt.app.ui.screens
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.camfbt.app.R
+import com.camfbt.app.ui.components.AppButton
+import com.camfbt.app.ui.components.AppOutlinedButton
 import com.camfbt.app.config.AppSettings
 import com.camfbt.app.service.SessionStatus
 import com.camfbt.app.service.TestTrackerState
@@ -47,7 +47,7 @@ fun TrackersScreen(
     onSendTest: () -> Unit,
     onStopTest: () -> Unit,
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    Column {
         SectionCard(stringResource(R.string.trackers_title)) {
             Hint(stringResource(R.string.trackers_desc, settings.enabledTrackers.size))
             for (id in TrackerId.entries) {
@@ -58,7 +58,7 @@ fun TrackersScreen(
                     onChange = { on -> onUpdate { s -> s.copy(enabledTrackers = if (on) s.enabledTrackers + id else s.enabledTrackers - id) } },
                 )
             }
-            OutlinedButton(onClick = { onUpdate { it.copy(enabledTrackers = TrackerId.entries.filter { t -> t.defaultEnabled }.toSet()) } }) {
+            AppOutlinedButton(onClick = { onUpdate { it.copy(enabledTrackers = TrackerId.entries.filter { t -> t.defaultEnabled }.toSet()) } }) {
                 Text(stringResource(R.string.trackers_default))
             }
         }
@@ -87,11 +87,11 @@ fun TrackersScreen(
         SectionCard(stringResource(R.string.test_tracker_title)) {
             Hint(stringResource(R.string.test_tracker_desc))
             if (!test.running) {
-                Button(onClick = onSendTest, enabled = sessionStatus != SessionStatus.RUNNING, modifier = Modifier.fillMaxWidth()) {
+                AppButton(onClick = onSendTest, enabled = sessionStatus != SessionStatus.RUNNING, modifier = Modifier.fillMaxWidth()) {
                     Text(stringResource(R.string.btn_test_tracker))
                 }
             } else {
-                Button(onClick = onStopTest, modifier = Modifier.fillMaxWidth()) {
+                AppOutlinedButton(onClick = onStopTest, danger = true, modifier = Modifier.fillMaxWidth()) {
                     Text(stringResource(R.string.btn_stop_test, test.secondsLeft))
                 }
             }

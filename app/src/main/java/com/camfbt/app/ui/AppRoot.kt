@@ -5,7 +5,14 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.width
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.PrimaryScrollableTabRow
+import androidx.compose.material3.TabRowDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -18,13 +25,27 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.camfbt.app.R
 import com.camfbt.app.config.AppLanguage
+import com.camfbt.app.service.Metrics
+import com.camfbt.app.service.SessionStatus
 import com.camfbt.app.service.TrackingEngine
+import com.camfbt.app.ui.components.StatusDot
+import com.camfbt.app.ui.theme.ErrorColor
+import com.camfbt.app.ui.theme.Faint
+import com.camfbt.app.ui.theme.Hairline
+import com.camfbt.app.ui.theme.Ink
+import com.camfbt.app.ui.theme.Muted
+import com.camfbt.app.ui.theme.OkColor
+import com.camfbt.app.ui.theme.Paper
+import com.camfbt.app.ui.theme.WarnColor
 import com.camfbt.app.ui.screens.AdvancedScreen
 import com.camfbt.app.ui.screens.CalibrationScreen
 import com.camfbt.app.ui.screens.DiagnosticsScreen
@@ -46,6 +67,7 @@ interface AppActions {
 }
 
 /** Raiz da interface: assistente na primeira vez; depois, as 6 abas. */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AppRoot(actions: AppActions, cameraDenied: Boolean, localNetworkDenied: Boolean) {
     val engine = TrackingEngine
@@ -87,14 +109,36 @@ fun AppRoot(actions: AppActions, cameraDenied: Boolean, localNetworkDenied: Bool
             R.string.tab_smoothing, R.string.tab_advanced, R.string.tab_diagnostics,
         )
         androidx.compose.foundation.layout.Column(Modifier.padding(top = inner.calculateTopPadding()).fillMaxSize()) {
-            PrimaryScrollableTabRow(selectedTabIndex = tab, edgePadding = 8.dp) {
+            TopBar(session.status, metrics)
+            PrimaryScrollableTabRow(
+                selectedTabIndex = tab,
+                edgePadding = 12.dp,
+                containerColor = Ink,
+                contentColor = Paper,
+                indicator = {
+                    TabRowDefaults.PrimaryIndicator(
+                        modifier = Modifier.tabIndicatorOffset(tab, matchContentSize = true),
+                        width = Dp.Unspecified,
+                        height = 2.dp,
+                        color = Paper,
+                        shape = RectangleShape,
+                    )
+                },
+                divider = { HorizontalDivider(thickness = 1.dp, color = Hairline) },
+            ) {
                 tabs.forEachIndexed { i, res ->
-                    Tab(selected = tab == i, onClick = { tab = i }, text = { Text(stringResource(res)) })
+                    Tab(
+                        selected = tab == i,
+                        onClick = { tab = i },
+                        selectedContentColor = Paper,
+                        unselectedContentColor = Muted,
+                        text = { Text(stringResource(res), style = MaterialTheme.typography.labelLarge) },
+                    )
                 }
             }
             LazyColumn(
                 modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = inner.calculateBottomPadding() + 24.dp),
+                contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 0.dp, bottom = inner.calculateBottomPadding() + 32.dp),
             ) {
                 item {
                     when (tab) {
@@ -154,5 +198,28 @@ fun AppRoot(actions: AppActions, cameraDenied: Boolean, localNetworkDenied: Bool
                 }
             }
         }
+    }
+}
+
+/** Cabeçalho discreto: nome do app à esquerda e o estado (bolinha + palavra) à direita. */
+@Composable
+private fun TopBar(status: SessionStatus, metrics: Metrics) {
+    val (label, color) = when {
+        status == SessionStatus.ERROR || metrics.localNetworkBlocked || metrics.oscError != null ->
+            stringResource(R.string.top_error) to ErrorColor
+        status == SessionStatus.RUNNING && !metrics.bodyVisible -> stringResource(R.string.top_no_body) to WarnColor
+        status == SessionStatus.RUNNING -> stringResource(R.string.top_live) to OkColor
+        status == SessionStatus.STARTING -> stringResource(R.string.status_starting) to Muted
+        else -> stringResource(R.string.top_idle) to Faint
+    }
+    Row(
+        Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 14.dp, bottom = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(stringResource(R.string.app_name), style = MaterialTheme.typography.titleLarge, color = Paper)
+        Spacer(Modifier.weight(1f))
+        StatusDot(color)
+        Spacer(Modifier.width(8.dp))
+        Text(label, style = MaterialTheme.typography.bodyMedium, color = Muted)
     }
 }

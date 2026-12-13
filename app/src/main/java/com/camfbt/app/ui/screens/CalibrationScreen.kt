@@ -3,19 +3,18 @@ package com.camfbt.app.ui.screens
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.camfbt.app.R
+import com.camfbt.app.ui.components.AppButton
+import com.camfbt.app.ui.components.AppOutlinedButton
 import com.camfbt.app.calibration.Calibration
 import com.camfbt.app.config.AppSettings
 import com.camfbt.app.service.CalibrationState
@@ -40,7 +39,7 @@ fun CalibrationScreen(
     onCalibrate: () -> Unit,
     onReset: () -> Unit,
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         SectionCard(stringResource(R.string.cal_how_title)) {
             Hint(stringResource(R.string.cal_how_body))
         }
@@ -67,14 +66,15 @@ fun CalibrationScreen(
             )
         }
 
-        Button(
+        Spacer(Modifier.height(20.dp))
+        AppButton(
             onClick = onCalibrate,
             enabled = sessionStatus == SessionStatus.RUNNING &&
                 calState !is CalibrationState.Countdown && calState != CalibrationState.Capturing,
-            colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.secondary),
-            modifier = Modifier.fillMaxWidth().height(72.dp),
+            modifier = Modifier.fillMaxWidth(),
+            height = 60.dp,
         ) {
-            Text(stringResource(R.string.btn_calibrate_in, settings.calibrationDelaySec), fontSize = 22.sp, fontWeight = FontWeight.Bold)
+            Text(stringResource(R.string.btn_calibrate_in, settings.calibrationDelaySec), fontSize = 16.sp)
         }
         if (sessionStatus != SessionStatus.RUNNING) Hint(stringResource(R.string.cal_need_session))
         CalibrationStatusText(calState)
@@ -92,7 +92,7 @@ fun CalibrationScreen(
             } else {
                 Hint(stringResource(R.string.cal_none))
             }
-            OutlinedButton(onClick = onReset, enabled = calibration.calibrated) { Text(stringResource(R.string.btn_reset_cal)) }
+            AppOutlinedButton(onClick = onReset, enabled = calibration.calibrated) { Text(stringResource(R.string.btn_reset_cal)) }
         }
 
         SectionCard(stringResource(R.string.cal_vrchat_title)) {

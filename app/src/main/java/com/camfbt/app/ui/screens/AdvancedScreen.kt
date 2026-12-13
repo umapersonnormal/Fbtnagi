@@ -3,13 +3,13 @@ package com.camfbt.app.ui.screens
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.camfbt.app.BuildConfig
 import com.camfbt.app.R
+import com.camfbt.app.ui.components.AppOutlinedButton
 import com.camfbt.app.config.AppLanguage
 import com.camfbt.app.config.AppSettings
 import com.camfbt.app.config.CameraFacing
@@ -38,15 +38,15 @@ fun AdvancedScreen(
         onUpdate(change)
         onCameraSettingChanged()
     }
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    Column {
         SectionCard(stringResource(R.string.adv_camera)) {
-            Text(stringResource(R.string.adv_facing), style = MaterialTheme.typography.labelLarge)
+            FieldLabel(stringResource(R.string.adv_facing))
             SegmentedChoice(CameraFacing.entries, settings.facing, {
                 stringResource(if (it == CameraFacing.FRONT) R.string.facing_front else R.string.facing_back)
             }) { v -> cam { it.copy(facing = v, mirrorPreview = v == CameraFacing.FRONT) } }
-            Text(stringResource(R.string.adv_resolution), style = MaterialTheme.typography.labelLarge)
+            FieldLabel(stringResource(R.string.adv_resolution))
             SegmentedChoice(CameraResolution.entries, settings.resolution, { "${it.width}×${it.height}" }) { v -> cam { it.copy(resolution = v) } }
-            Text(stringResource(R.string.adv_fps), style = MaterialTheme.typography.labelLarge)
+            FieldLabel(stringResource(R.string.adv_fps))
             SegmentedChoice(listOf(15, 24, 30, 60), settings.cameraFps, { "$it" }) { v -> cam { it.copy(cameraFps = v) } }
             Hint(stringResource(R.string.adv_fps_desc))
             SettingSwitch(stringResource(R.string.adv_mirror), stringResource(R.string.adv_mirror_desc), settings.mirrorPreview, { v -> onUpdate { it.copy(mirrorPreview = v) } })
@@ -85,7 +85,7 @@ fun AdvancedScreen(
 
         SectionCard(stringResource(R.string.adv_screen)) {
             SettingSwitch(stringResource(R.string.adv_keep_on), stringResource(R.string.adv_keep_on_desc), settings.keepScreenOn, { v -> onUpdate { it.copy(keepScreenOn = v) } })
-            Text(stringResource(R.string.adv_language), style = MaterialTheme.typography.labelLarge)
+            FieldLabel(stringResource(R.string.adv_language))
             SegmentedChoice(AppLanguage.entries, settings.language, {
                 stringResource(
                     when (it) {
@@ -98,8 +98,8 @@ fun AdvancedScreen(
                 onUpdate { it.copy(language = v) }
                 onLanguage(v)
             }
-            OutlinedButton(onClick = onRunWizard) { Text(stringResource(R.string.btn_wizard_again)) }
-            OutlinedButton(onClick = onResetSettings) { Text(stringResource(R.string.btn_reset_settings)) }
+            AppOutlinedButton(onClick = onRunWizard) { Text(stringResource(R.string.btn_wizard_again)) }
+            AppOutlinedButton(onClick = onResetSettings) { Text(stringResource(R.string.btn_reset_settings)) }
         }
 
         SectionCard(stringResource(R.string.adv_privacy)) {

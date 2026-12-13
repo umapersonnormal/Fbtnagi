@@ -170,6 +170,12 @@ jobs:
           } > notes.md
           ASSETS="CamFBT-debug.apk"
           [ -f CamFBT-release.apk ] && ASSETS="$ASSETS CamFBT-release.apk"
+          # Fotos das telas tiradas no emulador (APK de release), para conferir o visual.
+          for f in emulator-release/*.png; do
+            [ -f "$f" ] || continue
+            cp "$f" "tela-$(basename "$f")"
+            ASSETS="$ASSETS tela-$(basename "$f")"
+          done
           gh release create "build-${GITHUB_RUN_NUMBER}" $ASSETS \
             --target "$GITHUB_SHA" \
             --title "CamFBT $VERSION" \

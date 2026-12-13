@@ -14,6 +14,11 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.text.style.TextAlign
+import com.camfbt.app.ui.theme.Muted
+import com.camfbt.app.ui.theme.Surface1
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
@@ -25,9 +30,9 @@ import com.camfbt.app.pose.Lm
 import com.camfbt.app.service.PreviewFrame
 
 /** Cor do lado ESQUERDO da pessoa (azul) e do DIREITO (laranja), em todo o app. */
-val LeftColor = Color(0xFF4FC3F7)
-val RightColor = Color(0xFFFFA94D)
-val CenterColor = Color(0xFFE3E6EC)
+val LeftColor = Color(0xFF8DB4D9)
+val RightColor = Color(0xFFE0A46E)
+val CenterColor = Color(0xFFE6E6E6)
 
 /** Cor de um ponto/osso conforme o lado da pessoa. */
 fun sideColor(i: Int): Color = when {
@@ -50,11 +55,20 @@ fun CameraPreview(frame: PreviewFrame?, mirror: Boolean, placeholder: String, mo
             .fillMaxWidth()
             .heightIn(max = 520.dp)
             .aspectRatio(ratio, matchHeightConstraintsFirst = false)
-            .background(Color(0xFF05070A), MaterialTheme.shapes.medium),
+            .clip(MaterialTheme.shapes.medium)
+            .background(Surface1)
+            // Corta o desenho na borda: pontos fora da imagem não "vazam" por cima do resto da tela.
+            .clipToBounds(),
         contentAlignment = Alignment.Center,
     ) {
         if (frame == null) {
-            Text(placeholder, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(16.dp))
+            Text(
+                placeholder,
+                style = MaterialTheme.typography.bodySmall,
+                color = Muted,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.padding(24.dp),
+            )
             return@Box
         }
         val flip = if (mirror) -1f else 1f
@@ -74,17 +88,18 @@ fun CameraPreview(frame: PreviewFrame?, mirror: Boolean, placeholder: String, mo
                 for ((a, b) in Lm.BONES) {
                     val alpha = minOf(vis[a], vis[b]).coerceIn(0.15f, 1f)
                     val color = if (Lm.isLeft(a) && Lm.isLeft(b)) LeftColor else if (Lm.isRight(a) && Lm.isRight(b)) RightColor else CenterColor
-                    drawLine(color.copy(alpha = alpha), p(a), p(b), strokeWidth = 5f, cap = StrokeCap.Round)
+                    drawLine(color.copy(alpha = alpha), p(a), p(b), strokeWidth = 4f, cap = StrokeCap.Round)
                 }
                 for (i in 0 until Lm.COUNT) {
                     if (i in 1..10 && i != Lm.NOSE) continue
-                    drawCircle(sideColor(i).copy(alpha = vis[i].coerceIn(0.15f, 1f)), radius = 6f, center = p(i))
+                    drawCircle(sideColor(i).copy(alpha = vis[i].coerceIn(0.15f, 1f)), radius = 4f, center = p(i))
                 }
                 // Pontos onde ficam os trackers principais (quadril e pés), maiores.
                 val hip = Offset((p(Lm.LEFT_HIP).x + p(Lm.RIGHT_HIP).x) / 2, (p(Lm.LEFT_HIP).y + p(Lm.RIGHT_HIP).y) / 2)
-                drawCircle(Color.White, radius = 11f, center = hip)
-                drawCircle(LeftColor, radius = 11f, center = p(Lm.LEFT_ANKLE))
-                drawCircle(RightColor, radius = 11f, center = p(Lm.RIGHT_ANKLE))
+                val ring = androidx.compose.ui.graphics.drawscope.Stroke(width = 3f)
+                drawCircle(CenterColor, radius = 10f, center = hip, style = ring)
+                drawCircle(LeftColor, radius = 10f, center = p(Lm.LEFT_ANKLE), style = ring)
+                drawCircle(RightColor, radius = 10f, center = p(Lm.RIGHT_ANKLE), style = ring)
             }
         }
     }

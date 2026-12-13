@@ -130,6 +130,10 @@ if tap_text "Connect"; then
   # Volta ao topo da tela e rola as abas para achar "Diagnostics".
   for _ in 1 2 3; do adb shell input swipe 540 700 540 1800 200; done
   scroll_tabs left; scroll_tabs left
+  # Fotos de cada aba (para conferir o visual), com a simulação rodando.
+  for TAB in Calibration Trackers Smoothing Advanced; do
+    if tap_text "$TAB"; then sleep 2; shot "04-aba-$(echo $TAB | tr 'A-Z' 'a-z')"; else scroll_tabs left; tap_text "$TAB" && { sleep 2; shot "04-aba-$(echo $TAB | tr 'A-Z' 'a-z')"; }; fi
+  done
   if tap_text "Diagnostics"; then
     sleep 2; shot 04-diagnostico; ok "aba Diagnostics abriu"
     scroll_tabs right; scroll_tabs right

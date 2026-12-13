@@ -4,10 +4,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.material3.Button
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -22,6 +20,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.camfbt.app.R
+import com.camfbt.app.ui.components.AppButton
+import com.camfbt.app.ui.components.AppOutlinedButton
 import com.camfbt.app.config.AppSettings
 import com.camfbt.app.service.LoopbackSnapshot
 import com.camfbt.app.service.Metrics
@@ -57,7 +57,7 @@ fun DiagnosticsScreen(
     var view by remember { mutableStateOf(View3D.MIRROR) }
     var yaw by remember { mutableFloatStateOf(0f) }
 
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    Column {
         SectionCard(stringResource(R.string.diag_3d)) {
             SegmentedChoice(View3D.entries, view, {
                 stringResource(
@@ -134,8 +134,8 @@ fun DiagnosticsScreen(
                 style = MaterialTheme.typography.bodySmall,
             )
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Button(onClick = onSendLoopbackPacket, modifier = Modifier.weight(1f)) { Text(stringResource(R.string.btn_send_one)) }
-                OutlinedButton(onClick = onClearLoopback) { Text(stringResource(R.string.btn_clear)) }
+                AppButton(onClick = onSendLoopbackPacket, modifier = Modifier.weight(1f)) { Text(stringResource(R.string.btn_send_one)) }
+                AppOutlinedButton(onClick = onClearLoopback) { Text(stringResource(R.string.btn_clear)) }
             }
             Text(stringResource(R.string.loopback_received, loopback.received), color = if (loopback.received > 0) OkColor else MaterialTheme.colorScheme.onSurface)
             if (loopback.stats.isNotEmpty()) {

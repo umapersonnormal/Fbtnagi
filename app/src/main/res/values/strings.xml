@@ -18,10 +18,15 @@
     <string name="preview_placeholder">Camera off. Tap \"Connect\" to start.\n\nStand 2–3 m away with your whole body in view.</string>
     <string name="m_camera_fps">camera fps</string>
     <string name="m_pose_fps">pose fps</string>
-    <string name="m_latency">latency</string>
-    <string name="m_osc">OSC</string>
-    <string name="m_temp">temp.</string>
+    <string name="m_latency">latency ms</string>
+    <string name="m_osc">osc/s</string>
+    <string name="m_temp">temperature</string>
     <string name="m_battery">battery</string>
+    <string name="m_battery_charging">charging</string>
+    <string name="top_live">sending</string>
+    <string name="top_idle">stopped</string>
+    <string name="top_error">error</string>
+    <string name="top_no_body">no body</string>
     <string name="warn_hot">The phone is hot. Turn on Economy mode (Advanced tab), lower the camera FPS or use a fan. When hot, Android slows the phone down and tracking gets worse.</string>
     <string name="camera_denied">Camera permission denied. The app keeps working in Simulation mode. To use the camera, allow it in the app settings.</string>
     <string name="btn_open_settings">Open app settings</string>
@@ -185,7 +190,7 @@
     <string name="view_mirror">Mirror</string>
     <string name="view_side">Side</string>
     <string name="view_top">Top</string>
-    <string name="diag_3d_desc">\"Mirror\" view: your RIGHT appears on the RIGHT of the screen. Lift your right leg: the ORANGE leg must go up. Axes: red = X (right), green = Y (up), blue = Z (forward). Yellow arrow on the floor = forward. Drag to rotate.</string>
+    <string name="diag_3d_desc">\"Mirror\" view: your RIGHT appears on the RIGHT of the screen. Lift your right leg: the ORANGE leg must go up. Axes: red = X (right), green = Y (up), blue = Z (forward). White line on the floor = forward. Drag to rotate.</string>
     <string name="legend_left">■ left (blue)</string>
     <string name="legend_right">■ right (orange)</string>
     <string name="diag_contacts">Left foot on floor: %1$s · right foot on floor: %2$s · calibrated: %3$s</string>
