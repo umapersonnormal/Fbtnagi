@@ -181,8 +181,12 @@ if [ "${API_LEVEL:-0}" -ge 37 ]; then
   tap_text "VRChat \(IP\)" || bad "opção VRChat (IP) não encontrada"
   if tap_text "Quest/PC IP"; then
     adb shell input text "10.0.2.2"
-    adb shell input keyevent 111
+    # Enter no IP passa para a porta; Enter na porta ("Concluir") fecha o teclado.
+    adb shell input keyevent 66
     sleep 1
+    adb shell input keyevent 66
+    sleep 2
+    if screen_has "^10\.0\.2\.2$"; then ok "IP 10.0.2.2 digitado"; else bad "IP não foi digitado"; fi
   else
     bad "campo de IP não encontrado"
   fi
@@ -232,6 +236,9 @@ adb shell pm revoke "$PKG" android.permission.CAMERA   # o Android fecha o app a
 sleep 2
 adb shell am start -n "$PKG/.MainActivity" >/dev/null 2>&1
 sleep 5
+# Isola o teste: só a câmera pede permissão (teste local não precisa de rede local).
+tap_text "Camera" || bad "opção Camera não encontrada (teste de permissão)"
+tap_text "Local test" || bad "opção Local test não encontrada (teste de permissão)"
 if tap_text "Connect"; then
   sleep 3
   shot 07-pedido-permissao
