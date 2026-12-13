@@ -40,6 +40,8 @@ import kotlinx.coroutines.launch
 class MainActivity : ComponentActivity(), AppActions {
 
     private val cameraDenied = mutableStateOf(false)
+    private val localNetworkDenied = mutableStateOf(false)
+    private var afterLocalNetwork: (() -> Unit)? = null
     private var startAfterPermission = false
     private var askedNotifications = false
 
@@ -48,6 +50,15 @@ class MainActivity : ComponentActivity(), AppActions {
         AppLog.i("Permissão", "Câmera ${if (granted) "permitida" else "negada"}")
         if (granted && startAfterPermission) connect()
         startAfterPermission = false
+    }
+
+    /** Android 17+: permissão para falar com aparelhos da rede de casa (Quest/PC). */
+    private val localNetworkPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        localNetworkDenied.value = !granted
+        AppLog.i("Permissão", "Rede local ${if (granted) "permitida" else "negada"}")
+        val next = afterLocalNetwork
+        afterLocalNetwork = null
+        if (granted) next?.invoke()
     }
 
     private val notificationPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
@@ -64,7 +75,7 @@ class MainActivity : ComponentActivity(), AppActions {
         TrackingEngine.init(this)
         setContent {
             CamFbtTheme {
-                AppRoot(actions = this, cameraDenied = cameraDenied.value)
+                AppRoot(actions = this, cameraDenied = cameraDenied.value, localNetworkDenied = localNetworkDenied.value)
             }
         }
         // Tela ligada enquanto rastreia (se a opção estiver ativa).
@@ -83,7 +94,13 @@ class MainActivity : ComponentActivity(), AppActions {
     override fun onResume() {
         super.onResume()
         if (hasCameraPermission()) cameraDenied.value = false
+        if (!needsLocalNetworkPermission()) localNetworkDenied.value = false
     }
+
+    /** true se o Android exige e ainda não foi dada a permissão de rede local (só Android 17+). */
+    private fun needsLocalNetworkPermission(): Boolean =
+        Build.VERSION.SDK_INT >= 37 &&
+            ContextCompat.checkSelfPermission(this, LOCAL_NETWORK_PERMISSION) != PackageManager.PERMISSION_GRANTED
 
     private fun hasCameraPermission() =
         ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED
@@ -98,6 +115,11 @@ class MainActivity : ComponentActivity(), AppActions {
         if (s.source == DataSource.CAMERA && !hasCameraPermission()) {
             startAfterPermission = true
             cameraPermission.launch(Manifest.permission.CAMERA)
+            return
+        }
+        if (s.destination == Destination.VRCHAT && needsLocalNetworkPermission()) {
+            afterLocalNetwork = ::connect
+            localNetworkPermission.launch(LOCAL_NETWORK_PERMISSION)
             return
         }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && !askedNotifications &&
@@ -119,6 +141,21 @@ class MainActivity : ComponentActivity(), AppActions {
         TrackingService.stop(this)
     }
 
+    override fun requestLocalNetworkPermission() {
+        if (needsLocalNetworkPermission()) localNetworkPermission.launch(LOCAL_NETWORK_PERMISSION)
+    }
+
+    /** "Enviar tracker de teste": também precisa da permissão de rede local quando vai para o Quest/PC. */
+    override fun sendTestTracker() {
+        val s = TrackingEngine.settings.value
+        if (s.destination == Destination.VRCHAT && needsLocalNetworkPermission()) {
+            afterLocalNetwork = { TrackingEngine.sendTestTracker() }
+            localNetworkPermission.launch(LOCAL_NETWORK_PERMISSION)
+            return
+        }
+        TrackingEngine.sendTestTracker()
+    }
+
     override fun requestCameraPermission() {
         if (!hasCameraPermission()) cameraPermission.launch(Manifest.permission.CAMERA)
     }
@@ -137,5 +174,10 @@ class MainActivity : ComponentActivity(), AppActions {
             val lm = getSystemService(LocaleManager::class.java)
             lm.applicationLocales = if (language == AppLanguage.SYSTEM) LocaleList.getEmptyLocaleList() else LocaleList.forLanguageTags(language.tag)
         }
+    }
+
+    private companion object {
+        /** Nome da permissão de rede local (Android 17, API 37). */
+        const val LOCAL_NETWORK_PERMISSION = "android.permission.ACCESS_LOCAL_NETWORK"
     }
 }

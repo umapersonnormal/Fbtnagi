@@ -38,6 +38,7 @@ fun WizardScreen(
     settings: AppSettings,
     onUpdate: ((AppSettings) -> AppSettings) -> Unit,
     onRequestCamera: () -> Unit,
+    onRequestLocalNetwork: () -> Unit,
     onFinish: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -58,6 +59,10 @@ fun WizardScreen(
                 2 -> {
                     IpPortFields(settings, onUpdate)
                     Hint(stringResource(R.string.wiz3_note))
+                    if (android.os.Build.VERSION.SDK_INT >= 37) {
+                        Hint(stringResource(R.string.wiz3_local_network))
+                        Button(onClick = onRequestLocalNetwork) { Text(stringResource(R.string.btn_allow_local_network)) }
+                    }
                 }
                 3 -> Button(onClick = onRequestCamera) { Text(stringResource(R.string.btn_allow_camera)) }
             }

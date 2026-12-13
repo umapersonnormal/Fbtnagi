@@ -232,6 +232,10 @@
     <string name="btn_allow_camera">Allow camera</string>
 
     <!-- Erros e notificação -->
+    <string name="err_local_network">Android blocked the connection to your home network (local network protection, Android 17). Tap \"Allow local network\" and choose Allow.</string>
+    <string name="local_network_denied">Without the local network permission, Android does not let the app send to the Quest/PC. Tap \"Allow local network\". If no question appears, open the app settings &gt; Permissions and allow it (the name may be \"Nearby devices\" or \"Local network\").</string>
+    <string name="btn_allow_local_network">Allow local network</string>
+    <string name="wiz3_local_network">Android 17 asks your permission before an app talks to devices on your Wi-Fi (like the Quest). Allow it, or the trackers will not reach VRChat.</string>
     <string name="err_invalid_ip">Invalid or empty IP. Type the Quest/PC IP.</string>
     <string name="err_model">Could not load the AI model. Try the Lite model or turn off the GPU (Advanced).</string>
     <string name="err_no_camera_permission">No camera permission. Allow it or use Simulation mode.</string>

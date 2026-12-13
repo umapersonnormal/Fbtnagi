@@ -33,6 +33,8 @@ data class Metrics(
     val oscPacketsPerSec: Float = 0f,
     val oscPacketsTotal: Long = 0,
     val oscError: String? = null,
+    /** true se o Android 17+ bloqueou o envio à rede local (falta a permissão de rede local). */
+    val localNetworkBlocked: Boolean = false,
     val bodyVisible: Boolean = false,
     val avgVisibility: Float = 0f,
     val rejectedJumps: Long = 0,

@@ -130,6 +130,7 @@ object TrackingEngine {
     @Volatile private var lastPoseNanos = 0L
     @Volatile private var avgVisibility = 0f
     @Volatile private var oscError: String? = null
+    @Volatile private var localNetworkBlocked = false
 
     // ---------- Receptor interno (loopback) ----------
     private val rateMeter = PacketRateMeter()
@@ -168,6 +169,7 @@ object TrackingEngine {
         resetPipeline = true
         latestBody.set(null)
         oscError = null
+        localNetworkBlocked = false
         cameraOwner = owner
 
         if (s.destination == Destination.LOOPBACK) ensureLoopback()
@@ -391,6 +393,7 @@ object TrackingEngine {
                         oscPackets.addAndGet(msgs.size)
                         oscTotal.addAndGet(msgs.size.toLong())
                         lastLatencyMs = (now - body.captureNanos) / 1e6f
+                        localNetworkBlocked = false
                         if (oscError != null) {
                             AppLog.i(TAG, "Envio OSC voltou a funcionar")
                             oscError = null
@@ -398,6 +401,10 @@ object TrackingEngine {
                     } catch (e: IOException) {
                         if (oscError == null) AppLog.e(TAG, "Falha no envio OSC para $t", e)
                         oscError = e.message ?: e::class.java.simpleName
+                        if (isLocalNetworkBlock(e) && !localNetworkBlocked) {
+                            localNetworkBlocked = true
+                            AppLog.w(TAG, "O Android bloqueou a rede local (EPERM): falta a permissão de rede local (Android 17+)")
+                        }
                         delay(500)
                     }
                 }
@@ -481,6 +488,19 @@ object TrackingEngine {
                 throw e
             }
         }
+    }
+
+    /**
+     * EPERM no envio UDP = o Android bloqueou o pacote. No Android 17+, a causa típica é a
+     * "proteção de rede local": falta a permissão ACCESS_LOCAL_NETWORK para falar com o Quest/PC.
+     */
+    fun isLocalNetworkBlock(e: Throwable): Boolean {
+        var c: Throwable? = e
+        while (c != null) {
+            if (c.message?.contains("EPERM") == true) return true
+            c = c.cause
+        }
+        return false
     }
 
     /** Texto do erro de calibração (para a tela e para a voz). */
@@ -602,7 +622,8 @@ object TrackingEngine {
                 _testTracker.value = TestTrackerState(packets = sent, finished = true)
                 AppLog.i(TAG, "Tracker de teste: concluído, $sent pacotes")
             } catch (e: IOException) {
-                _testTracker.value = TestTrackerState(packets = sent, error = e.message ?: "IOException")
+                val msg = if (isLocalNetworkBlock(e)) app.getString(R.string.err_local_network) else e.message ?: "IOException"
+                _testTracker.value = TestTrackerState(packets = sent, error = msg)
                 AppLog.e(TAG, "Tracker de teste: falha depois de $sent pacotes", e)
             } catch (e: CancellationException) {
                 _testTracker.value = TestTrackerState(packets = sent)
@@ -641,6 +662,7 @@ object TrackingEngine {
                 oscPacketsPerSec = oscPackets.getAndSet(0) / dt,
                 oscPacketsTotal = oscTotal.get(),
                 oscError = oscError,
+                localNetworkBlocked = localNetworkBlocked,
                 bodyVisible = bodyVisible,
                 avgVisibility = if (bodyVisible) avgVisibility else 0f,
                 rejectedJumps = pipeline.rejectedJumps,

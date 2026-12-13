@@ -7,6 +7,9 @@
     <uses-permission android:name="android.permission.CAMERA" />
     <!-- Rede: para enviar os pacotes OSC (UDP) ao Quest/PC. -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Rede local (Android 17+): sem ela, o Android BLOQUEIA o envio ao Quest/PC na rede de casa (erro EPERM).
+         É pedida na hora de conectar. Ver developer.android.com/privacy-and-security/local-network-permission -->
+    <uses-permission android:name="android.permission.ACCESS_LOCAL_NETWORK" />
     <!-- Serviço em primeiro plano (notificação fixa) para o rastreamento não morrer com a tela apagada.
          Android 14+ exige declarar o tipo: "camera" (usa a câmera) e "connectedDevice" (modo simulação,
          que só envia dados ao Quest/PC). -->

@@ -106,12 +106,12 @@ jobs:
           ./gradlew --no-daemon assembleRelease -Pcamfbt.emulatorAbi=true -Pcamfbt.releaseWithDebugKey=true
           cp app/build/outputs/apk/release/app-release.apk app-emulator-release.apk
 
-      - name: Abrir o app no emulador e testar (debug e release com R8)
+      - name: Abrir o app no emulador Android 17 e testar (debug e release com R8)
         id: emulator
         continue-on-error: true
         uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: 35
+          api-level: 37.0
           target: google_apis
           arch: x86_64
           profile: pixel_6

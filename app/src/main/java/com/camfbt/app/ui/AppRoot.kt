@@ -39,13 +39,15 @@ interface AppActions {
     fun connect()
     fun disconnect()
     fun requestCameraPermission()
+    fun requestLocalNetworkPermission()
+    fun sendTestTracker()
     fun openAppSettings()
     fun setLanguage(language: AppLanguage)
 }
 
 /** Raiz da interface: assistente na primeira vez; depois, as 6 abas. */
 @Composable
-fun AppRoot(actions: AppActions, cameraDenied: Boolean) {
+fun AppRoot(actions: AppActions, cameraDenied: Boolean, localNetworkDenied: Boolean) {
     val engine = TrackingEngine
     val settings by engine.settings.collectAsStateWithLifecycle()
     val session by engine.session.collectAsStateWithLifecycle()
@@ -72,6 +74,7 @@ fun AppRoot(actions: AppActions, cameraDenied: Boolean) {
                 settings = settings,
                 onUpdate = update,
                 onRequestCamera = actions::requestCameraPermission,
+                onRequestLocalNetwork = actions::requestLocalNetworkPermission,
                 onFinish = { update { it.copy(wizardDone = true) } },
                 modifier = Modifier.padding(inner),
             )
@@ -102,6 +105,8 @@ fun AppRoot(actions: AppActions, cameraDenied: Boolean) {
                             preview = preview,
                             calState = calState,
                             cameraDenied = cameraDenied,
+                            localNetworkProblem = localNetworkDenied || metrics.localNetworkBlocked,
+                            onAllowLocalNetwork = actions::requestLocalNetworkPermission,
                             onUpdate = update,
                             onConnect = actions::connect,
                             onDisconnect = actions::disconnect,
@@ -122,7 +127,7 @@ fun AppRoot(actions: AppActions, cameraDenied: Boolean) {
                             sessionStatus = session.status,
                             test = test,
                             onUpdate = update,
-                            onSendTest = engine::sendTestTracker,
+                            onSendTest = actions::sendTestTracker,
                             onStopTest = engine::stopTestTracker,
                         )
                         3 -> SmoothingScreen(settings, update)

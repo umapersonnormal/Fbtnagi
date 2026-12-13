@@ -59,6 +59,8 @@ fun HomeScreen(
     preview: PreviewFrame?,
     calState: CalibrationState,
     cameraDenied: Boolean,
+    localNetworkProblem: Boolean,
+    onAllowLocalNetwork: () -> Unit,
     onUpdate: ((AppSettings) -> AppSettings) -> Unit,
     onConnect: () -> Unit,
     onDisconnect: () -> Unit,
@@ -86,6 +88,15 @@ fun HomeScreen(
 
         if (metrics.thermalStatus >= 3 || metrics.batteryTempC >= 43f) {
             Hint(stringResource(R.string.warn_hot), WarnColor)
+        }
+        if (localNetworkProblem && settings.destination == Destination.VRCHAT) {
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Hint(stringResource(R.string.local_network_denied), MaterialTheme.colorScheme.error)
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Button(onClick = onAllowLocalNetwork) { Text(stringResource(R.string.btn_allow_local_network)) }
+                    OutlinedButton(onClick = onOpenAppSettings) { Text(stringResource(R.string.btn_open_settings)) }
+                }
+            }
         }
         if (cameraDenied) {
             Column {
@@ -158,6 +169,7 @@ private fun StatusLine(session: SessionState, metrics: Metrics) {
         session.status == SessionStatus.ERROR -> stringResource(R.string.status_error, session.message ?: "?") to MaterialTheme.colorScheme.error
         session.status == SessionStatus.STOPPED -> stringResource(R.string.status_stopped) to MaterialTheme.colorScheme.onSurfaceVariant
         session.status == SessionStatus.STARTING -> stringResource(R.string.status_starting) to MaterialTheme.colorScheme.primary
+        metrics.localNetworkBlocked -> stringResource(R.string.err_local_network) to MaterialTheme.colorScheme.error
         metrics.oscError != null -> stringResource(R.string.status_osc_error, metrics.oscError) to MaterialTheme.colorScheme.error
         !metrics.bodyVisible -> stringResource(R.string.status_no_body) to WarnColor
         else -> stringResource(R.string.status_sending, session.target) to OkColor

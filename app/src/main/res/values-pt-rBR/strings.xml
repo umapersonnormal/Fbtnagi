@@ -231,6 +231,10 @@
     <string name="btn_allow_camera">Permitir câmera</string>
 
     <!-- Erros e notificação -->
+    <string name="err_local_network">O Android bloqueou a conexão com a sua rede de casa (proteção de rede local do Android 17). Toque em \"Permitir rede local\" e escolha Permitir.</string>
+    <string name="local_network_denied">Sem a permissão de rede local, o Android não deixa o app enviar ao Quest/PC. Toque em \"Permitir rede local\". Se nenhuma pergunta aparecer, abra as configurações do app &gt; Permissões e permita (o nome pode ser \"Dispositivos próximos\" ou \"Rede local\").</string>
+    <string name="btn_allow_local_network">Permitir rede local</string>
+    <string name="wiz3_local_network">O Android 17 pede sua permissão antes de um app falar com aparelhos do seu Wi-Fi (como o Quest). Permita, senão os trackers não chegam ao VRChat.</string>
     <string name="err_invalid_ip">IP inválido ou vazio. Digite o IP do Quest/PC.</string>
     <string name="err_model">Não consegui carregar o modelo de IA. Tente o modelo Lite ou desligue a GPU (Avançado).</string>
     <string name="err_no_camera_permission">Sem permissão da câmera. Permita ou use o modo Simulação.</string>

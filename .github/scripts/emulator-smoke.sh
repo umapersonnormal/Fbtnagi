@@ -173,6 +173,60 @@ else
   bad "botão Connect não encontrado (câmera)"
 fi
 
+# ---------- Rede local (Android 17+): enviar a um IP da rede de casa ----------
+# 10.0.2.2 é o computador que roda o emulador (endereço privado = "rede local" para o Android).
+API_LEVEL=$(adb shell getprop ro.build.version.sdk | tr -d '\r')
+if [ "${API_LEVEL:-0}" -ge 37 ]; then
+  tap_text "Simulation" || bad "opção Simulation não encontrada (rede local)"
+  tap_text "VRChat \(IP\)" || bad "opção VRChat (IP) não encontrada"
+  if tap_text "Quest/PC IP"; then
+    adb shell input text "10.0.2.2"
+    adb shell input keyevent 111
+    sleep 1
+  else
+    bad "campo de IP não encontrado"
+  fi
+  adb logcat -c
+  if tap_text "Connect"; then
+    sleep 3
+    shot 07a-pedido-rede-local
+    if tap_text "Don.t allow"; then
+      sleep 3
+      shot 07b-rede-local-negada
+      if alive; then ok "app não fechou ao negar a rede local"; else bad "app fechou ao negar a rede local"; fi
+      if screen_has "local network permission"; then ok "aviso de rede local negada aparece na tela"; else bad "aviso de rede local não apareceu"; fi
+      if tap_text "Allow local network"; then
+        sleep 3
+        if tap_text "Allow"; then
+          sleep 2
+          ok "permissão de rede local concedida pelo diálogo"
+        else
+          bad "diálogo de rede local não apareceu na segunda vez"
+        fi
+      else
+        bad "botão Allow local network não encontrado"
+      fi
+      tap_text "Connect" || bad "botão Connect não encontrado (depois de permitir)"
+      sleep 12
+      shot 07c-enviando-rede-local
+      applog
+      if grep -q "Iniciando: fonte=SIMULATION, destino=VRCHAT 10.0.2.2:9000" "$OUT/logcat-camfbt.txt"; then ok "sessão iniciada para 10.0.2.2:9000"; else bad "sessão para 10.0.2.2 não iniciou"; fi
+      if grep -q "EPERM" "$OUT/logcat-camfbt.txt"; then bad "envio bloqueado (EPERM) mesmo com a permissão"; else ok "nenhum EPERM com a permissão de rede local"; fi
+      PPS=$(grep -oE "OSC [0-9]+ pacotes/s" "$OUT/logcat-camfbt.txt" | tail -1 | grep -oE "[0-9]+")
+      say "Pacotes OSC por segundo enviados a 10.0.2.2: ${PPS:-0}"
+      if [ "${PPS:-0}" -gt 50 ]; then ok "pacotes saindo para a rede local"; else bad "nenhum pacote saindo para a rede local"; fi
+      tap_text "Disconnect" || bad "botão Disconnect não encontrado (rede local)"
+      sleep 2
+    else
+      bad "o pedido de permissão de rede local não apareceu"
+    fi
+  else
+    bad "botão Connect não encontrado (rede local)"
+  fi
+else
+  say "Rede local: teste pulado (emulador com API $API_LEVEL; a regra vale a partir da API 37)"
+fi
+
 # ---------- Permissão da câmera negada ----------
 adb shell pm revoke "$PKG" android.permission.CAMERA   # o Android fecha o app ao revogar
 sleep 2
